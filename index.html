@@ -47,7 +47,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 5</div>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 7</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -89,28 +89,49 @@ const nextDate=(s,c)=>{const d=new Date(s+'T00:00');
   if(c==='1 год')d.setFullYear(d.getFullYear()+1);else if(c==='1 мес.')d.setMonth(d.getMonth()+1);
   else if(c==='1 нед')d.setDate(d.getDate()+7);else d.setDate(d.getDate()+1);return ymd(d)};
 const yes=v=>v==='Да';
-const fmt=s=>s?new Date(s+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
+function nd(v){
+  if(v===''||v==null)return '';
+  if(typeof v==='number'){const d=new Date(Math.round((v-25569)*86400000));return ymd(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}
+  const t=String(v).trim();let m;
+  if(m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t))return m[1]+'-'+m[2]+'-'+m[3];
+  if(m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t))return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  return t;
+}
+const fmt=s=>{if(!s)return '';const d=new Date(s+'T00:00');return isNaN(d)?String(s):d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function msg(t){const m=$('#msg');m.textContent=t;m.style.display=t?'block':'none'}
+function msg(t){const m=$('#msg');m.style.background='';m.textContent=t;m.style.display=t?'block':'none'}
+function note(t){const m=$('#msg');m.style.background='#1f5c3f';m.textContent=t;m.style.display='block';
+  setTimeout(()=>{if(m.textContent===t)m.style.display='none'},3500)}
 
-async function load(){
+async function load(keep){
   if(!url){render();return}
   try{
     const r=await fetch(url);const j=await r.json();
     if(!Array.isArray(j)){msg('Ошибка таблицы: '+(j.error||'неверный ответ скрипта'));render();return}
-    items=j;localStorage.setItem('cache',JSON.stringify(items));msg('');
+    items=j;localStorage.setItem('cache',JSON.stringify(items));if(!keep)msg('');
   }catch(e){msg('Нет связи с таблицей. Показаны сохранённые данные.')}
   render();
 }
-async function send(body){
+let pending=0,q=Promise.resolve();
+function apply(b){
+  if(b.del){items=items.filter(i=>i.row!=b.row);return}
+  if(b.row){items=items.map(i=>i.row==b.row?{...i,...b.data,row:b.row}:i);return}
+  const r=items.reduce((m,i)=>Math.max(m,i.row||0),1)+1;
+  items=[...items,{...b.data,row:r}];
+}
+async function post(body){
   try{
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
-    if(!j||!j.ok){msg('Запись не сохранена: '+((j&&j.error)||'скрипт не ответил. Проверьте код скрипта и доступ «Все»'));return}
-    msg('');
-  }catch(e){msg('Не удалось сохранить. Проверьте интернет и ссылку в ⚙.');return}
-  await load();
+    if(!j||!j.ok){msg('Запись не сохранена: '+((j&&j.error)||'скрипт не ответил. Проверьте код скрипта и доступ «Все»'));return false}
+    return true;
+  }catch(e){msg('Не удалось сохранить. Проверьте интернет и ссылку в ⚙.');return false}
+}
+function send(body){
+  apply(body);render();pending++;
+  q=q.then(()=>post(body)).then(ok=>{pending--;if(pending===0)return load(!ok)});
+  return q;
 }
 
 function rowHtml(it){
@@ -124,6 +145,7 @@ function group(title,arr,cls=''){
 }
 function render(){
   if(!Array.isArray(items))items=[];
+  items=items.map(i=>({...i,'Дата':nd(i['Дата']),'Дата создания':nd(i['Дата создания'])}));
   $('#ttl').textContent=tab==='todo'?'Список задач':'Напоминания';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   let h='';
@@ -150,8 +172,11 @@ $('#list').addEventListener('click',e=>{
   if(c){
     const it=items.find(i=>i.row==c);
     if(yes(it['Готово'])){send({row:+c,data:{...it,'Готово':'Нет'}});return}
-    if(yes(it['Циклический'])&&it['Дата']&&it['Вид цикла'])
-      send({row:+c,data:{...it,'Дата':nextDate(it['Дата'],it['Вид цикла'])}});
+    if(yes(it['Циклический'])&&it['Дата']&&it['Вид цикла']){
+      const nx=nextDate(it['Дата'],it['Вид цикла']);
+      send({row:+c,data:{...it,'Дата':nx}});
+      note('Циклическая задача: дата перенесена на '+fmt(nx));
+    }
     else send({row:+c,data:{...it,'Готово':'Да'}});
     return;
   }
