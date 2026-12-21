@@ -41,13 +41,13 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 .btns button{flex:1;padding:12px;border-radius:10px;font-weight:600;border:1px solid var(--line)}
 .btns .ok{background:var(--acc);color:#fff;border-color:var(--acc)}
 .btns .del{color:var(--warn);flex:none}
-#msg{position:fixed;left:0;right:0;top:0;background:var(--warn);color:#fff;text-align:center;padding:6px;font-size:14px;display:none}
+#msg{background:var(--warn);color:#fff;text-align:center;padding:8px 12px;font-size:14px;display:none}
 </style>
 </head>
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 3</div>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 4</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -81,7 +81,7 @@ const CYC=['1 год','1 мес.','1 нед','1 день'];
 const IMP=['Низкая','Обычная','Высокая'];
 const $=s=>document.querySelector(s);
 let url=localStorage.getItem('url')||'', items=[], tab='todo', cur=null;
-try{items=JSON.parse(localStorage.getItem('cache')||'[]')}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('cache')||'[]');items=Array.isArray(c)?c:[]}catch(e){items=[]}
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ymd(d)};
@@ -123,6 +123,7 @@ function group(title,arr,cls=''){
   return arr.length?`<h2 class="${cls}">${title}<span>${arr.length}</span></h2>`+arr.map(rowHtml).join(''):'';
 }
 function render(){
+  if(!Array.isArray(items))items=[];
   $('#ttl').textContent=tab==='todo'?'Список задач':'Напоминания';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   let h='';
