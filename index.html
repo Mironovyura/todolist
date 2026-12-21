@@ -49,7 +49,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 8</div>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 9</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -120,7 +120,7 @@ async function load(keep){
   }catch(e){msg('Нет связи с таблицей. Показаны сохранённые данные.')}
   render();
 }
-let pending=0,q=Promise.resolve();
+let pending=0,q=Promise.resolve(),warned=false;
 function apply(b){
   if(b.del){items=items.filter(i=>i.row!=b.row).map(i=>i.row>b.row?{...i,row:i.row-1}:i);return}
   if(b.row){items=items.map(i=>i.row==b.row?{...i,...b.data,row:b.row}:i);return}
@@ -132,12 +132,13 @@ async function post(body){
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
     if(!j||!j.ok){msg('Запись не сохранена: '+((j&&j.error)||'скрипт не ответил. Проверьте код скрипта и доступ «Все»'));return false}
+    warned=!!j.warn;if(j.warn)msg('Календарь: '+j.warn);
     return true;
   }catch(e){msg('Не удалось сохранить. Проверьте интернет и ссылку в ⚙.');return false}
 }
 function send(body){
   apply(body);render();pending++;
-  q=q.then(()=>post(body)).then(ok=>{pending--;if(pending===0)return load(!ok)});
+  q=q.then(()=>post(body)).then(ok=>{pending--;if(pending===0)return load(!ok||warned)});
   return q;
 }
 
