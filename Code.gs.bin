@@ -1,0 +1,30 @@
+// Вставьте в Расширения → Apps Script (лист в таблице называется «Задачи»)
+const SHEET = 'Задачи';
+const sh = () => SpreadsheetApp.getActive().getSheetByName(SHEET);
+const out = o => ContentService.createTextOutput(JSON.stringify(o))
+  .setMimeType(ContentService.MimeType.JSON);
+
+function doGet() {
+  const tz = Session.getScriptTimeZone();
+  const v = sh().getDataRange().getValues();
+  const h = v.shift();
+  const rows = v.map((r, i) => {
+    const o = { row: i + 2 };
+    h.forEach((k, j) => {
+      o[k] = r[j] instanceof Date ? Utilities.formatDate(r[j], tz, 'yyyy-MM-dd') : r[j];
+    });
+    return o;
+  }).filter(o => o['Наименование'] !== '');
+  return out(rows);
+}
+
+function doPost(e) {
+  const d = JSON.parse(e.postData.contents);
+  const s = sh();
+  if (d.del) { s.deleteRow(d.row); return out({ ok: 1 }); }
+  const h = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0];
+  const row = h.map(k => (d.data[k] === undefined || d.data[k] === null) ? '' : d.data[k]);
+  if (d.row) s.getRange(d.row, 1, 1, h.length).setValues([row]);
+  else s.appendRow(row);
+  return out({ ok: 1 });
+}
