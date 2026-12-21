@@ -55,7 +55,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 12</div>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 13</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -264,8 +264,8 @@ $('#diagBtn').onclick=async()=>{
     if(Array.isArray(j)){o.textContent='В таблице старая версия скрипта. Вставьте новый код и сделайте «Новую версию» развертывания.';return}
     if(j.error&&j.ntfy===undefined){o.textContent='Ошибка скрипта: '+j.error;return}
     o.textContent=[
-      j.topic_set?'✔ Тема в скрипте задана':'✘ В скрипте не заменена NTFY_TOPIC',
-      j.ntfy===200?'✔ Тест отправлен в ntfy (код 200)':'✘ ntfy ответил: '+(j.ntfy||j.error||'нет ответа'),
+      j.topic_set?'✔ Канал: '+(j.channel||'ntfy'):'✘ Канал не настроен: заполните TG_TOKEN и TG_CHAT (Telegram) или NTFY_TOPIC',
+      j.ntfy===200?'✔ Тест отправлен (код 200)':'✘ Ответ '+(j.ntfy||j.error||'нет')+(j.ntfy===429?' — лимит ntfy, используйте Telegram':j.ntfy===401?' — неверный токен':j.ntfy===400?' — не найден чат: нажмите Start у бота':''),
       j.trigger===false?'✘ Проверка по минутам не запущена: выполните setupTriggers':(j.trigger?'✔ Проверка по минутам включена':'? Триггер не удалось проверить'),
       j.last_tick?'Последняя проверка: '+j.last_tick:'✘ Проверка ещё ни разу не выполнялась'
     ].join('\n');
