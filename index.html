@@ -25,6 +25,8 @@ h2.late{color:var(--warn)}
 .row input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .t{flex:1;min-width:0}.t b{font-weight:500;display:block;overflow-wrap:anywhere}
 .t small{color:var(--mute);font-size:13px}
+.x{font-size:18px;padding:6px 2px;opacity:.65;flex:none}
+.lnk{color:var(--warn);font-size:13px;font-weight:600;margin-right:12px}
 .done b{text-decoration:line-through;color:var(--mute)}
 .empty{text-align:center;color:var(--mute);margin-top:60px;padding:0 20px}
 #fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:16px;background:var(--acc);color:#fff;font-size:30px;box-shadow:0 4px 14px #0004}
@@ -47,7 +49,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 7</div>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 8</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -60,7 +62,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
   <label>Категория</label><select id="Категория"></select>
   <label>Важность</label><select id="Важность"></select>
   <label class="chk"><input type="checkbox" id="Напоминание"> Напоминание</label>
-  <div id="wDate"><label>Дата</label><input type="date" id="Дата"></div>
+  <div id="wDate"><label>Дата</label><input type="date" id="Дата"><label>Время</label><input type="time" id="Время"></div>
   <label class="chk"><input type="checkbox" id="Циклический"> Циклический</label>
   <div id="wCyc"><label>Вид цикла</label><select id="Вид цикла"></select></div>
   <label>Комментарий</label><textarea id="Комментарий" rows="2"></textarea>
@@ -100,6 +102,11 @@ function nd(v){
 const fmt=s=>{if(!s)return '';const d=new Date(s+'T00:00');return isNaN(d)?String(s):d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+function nt(v){
+  if(v===''||v==null)return '';
+  if(typeof v==='number'){const m=Math.round((v%1)*1440);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+  const m=/(\d{1,2}):(\d{2})/.exec(String(v));return m?m[1].padStart(2,'0')+':'+m[2]:'';
+}
 function msg(t){const m=$('#msg');m.style.background='';m.textContent=t;m.style.display=t?'block':'none'}
 function note(t){const m=$('#msg');m.style.background='#1f5c3f';m.textContent=t;m.style.display='block';
   setTimeout(()=>{if(m.textContent===t)m.style.display='none'},3500)}
@@ -115,7 +122,7 @@ async function load(keep){
 }
 let pending=0,q=Promise.resolve();
 function apply(b){
-  if(b.del){items=items.filter(i=>i.row!=b.row);return}
+  if(b.del){items=items.filter(i=>i.row!=b.row).map(i=>i.row>b.row?{...i,row:i.row-1}:i);return}
   if(b.row){items=items.map(i=>i.row==b.row?{...i,...b.data,row:b.row}:i);return}
   const r=items.reduce((m,i)=>Math.max(m,i.row||0),1)+1;
   items=[...items,{...b.data,row:r}];
@@ -135,17 +142,17 @@ function send(body){
 }
 
 function rowHtml(it){
-  const meta=[it['Категория'],it['Важность']&&it['Важность']!=='Обычная'?'⚑ '+it['Важность']:'',yes(it['Напоминание'])&&it['Дата']?'🔔 '+fmt(it['Дата']):'',it['Комментарий']].filter(Boolean).join(' · ');
+  const meta=[it['Категория'],it['Важность']&&it['Важность']!=='Обычная'?'⚑ '+it['Важность']:'',yes(it['Напоминание'])&&it['Дата']?'🔔 '+fmt(it['Дата'])+(it['Время']?' '+it['Время']:''):'',it['Комментарий']].filter(Boolean).join(' · ');
   return `<div class="row ${yes(it['Готово'])?'done':''}" data-r="${it.row}">
     <input type="checkbox" ${yes(it['Готово'])?'checked':''} data-c="${it.row}">
-    <div class="t"><b>${esc(it['Наименование'])}</b>${meta?`<small>${esc(meta)}</small>`:''}</div></div>`;
+    <div class="t"><b>${esc(it['Наименование'])}</b>${meta?`<small>${esc(meta)}</small>`:''}</div><button class="x" data-d="${it.row}" aria-label="Удалить">🗑</button></div>`;
 }
-function group(title,arr,cls=''){
-  return arr.length?`<h2 class="${cls}">${title}<span>${arr.length}</span></h2>`+arr.map(rowHtml).join(''):'';
+function group(title,arr,cls='',extra=''){
+  return arr.length?`<h2 class="${cls}">${title}<span>${extra}${arr.length}</span></h2>`+arr.map(rowHtml).join(''):'';
 }
 function render(){
   if(!Array.isArray(items))items=[];
-  items=items.map(i=>({...i,'Дата':nd(i['Дата']),'Дата создания':nd(i['Дата создания'])}));
+  items=items.map(i=>({...i,'Дата':nd(i['Дата']),'Дата создания':nd(i['Дата создания']),'Время':nt(i['Время'])}));
   $('#ttl').textContent=tab==='todo'?'Список задач':'Напоминания';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   let h='';
@@ -153,11 +160,13 @@ function render(){
   else if(tab==='todo'){
     const cats=[...CATS,...new Set(items.map(i=>i['Категория']).filter(c=>c&&!CATS.includes(c)))];
     const by=a=>a.sort((x,y)=>String(x['Наименование']).localeCompare(String(y['Наименование']),'ru'));
-    cats.forEach(c=>h+=group(c,by(items.filter(i=>i['Категория']===c))));
-    const none=items.filter(i=>!i['Категория']);h+=group('Без категории',by(none));
+    const open=items.filter(i=>!yes(i['Готово'])),done=items.filter(i=>yes(i['Готово']));
+    cats.forEach(c=>h+=group(c,by(open.filter(i=>i['Категория']===c))));
+    h+=group('Без категории',by(open.filter(i=>!i['Категория'])));
+    h+=group('Выполнено',by(done),'','<button class="lnk" id="clr">Очистить</button>');
   }else{
     const t=ymd(new Date()),w=addDays(t,7);
-    const r=items.filter(i=>yes(i['Напоминание'])&&!yes(i['Готово'])&&i['Дата']).sort((a,b)=>a['Дата']<b['Дата']?-1:1);
+    const r=items.filter(i=>yes(i['Напоминание'])&&!yes(i['Готово'])&&i['Дата']).sort((a,b)=>(a['Дата']+(a['Время']||''))<(b['Дата']+(b['Время']||''))?-1:1);
     h+=group('Просрочено',r.filter(i=>i['Дата']<t),'late');
     h+=group('Сегодня',r.filter(i=>i['Дата']===t));
     h+=group('На неделе',r.filter(i=>i['Дата']>t&&i['Дата']<=w));
@@ -168,6 +177,12 @@ function render(){
 }
 
 $('#list').addEventListener('click',e=>{
+  const dl=e.target.closest('[data-d]');
+  if(dl){const it=items.find(i=>i.row==dl.dataset.d);
+    if(it&&confirm('Удалить «'+it['Наименование']+'»?'))send({row:it.row,del:1});return}
+  if(e.target.id==='clr'){
+    const d=items.filter(i=>yes(i['Готово'])).sort((a,b)=>b.row-a.row);
+    if(d.length&&confirm('Удалить выполненные задачи ('+d.length+')?'))d.forEach(i=>send({row:i.row,del:1}));return}
   const c=e.target.dataset.c;
   if(c){
     const it=items.find(i=>i.row==c);
@@ -188,7 +203,7 @@ const G=id=>document.getElementById(id);
 G('Категория').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 G('Важность').innerHTML=IMP.map(c=>`<option>${c}</option>`).join('');
 G('Вид цикла').innerHTML='<option value="">—</option>'+CYC.map(c=>`<option>${c}</option>`).join('');
-const F=['Наименование','Категория','Важность','Дата','Вид цикла','Комментарий'],B=['Напоминание','Циклический','Готово'];
+const F=['Наименование','Категория','Важность','Дата','Время','Вид цикла','Комментарий'],B=['Напоминание','Циклический','Готово'];
 function openForm(it){
   cur=it||null;
   F.forEach(k=>G(k).value=it?(it[k]||(k==='Важность'?'Обычная':'')):(k==='Категория'?CATS[0]:k==='Важность'?'Обычная':''));
@@ -210,7 +225,7 @@ $('#cancel').onclick=()=>$('#dlg').close();
 $('#f').onsubmit=()=>{
   const d={};F.forEach(k=>d[k]=G(k).value);
   B.forEach(k=>d[k]=$('#'+k).checked?'Да':'Нет');
-  if(d['Напоминание']!=='Да')d['Дата']='';
+  if(d['Напоминание']!=='Да'){d['Дата']='';d['Время']=''}
   if(d['Циклический']!=='Да')d['Вид цикла']='';
   d['Дата создания']=cur?cur['Дата создания']:ymd(new Date());
   send({row:cur?cur.row:0,data:d});
