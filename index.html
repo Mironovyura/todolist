@@ -57,6 +57,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <dialog id="dlg"><form method="dialog" id="f">
   <label>Наименование</label><input type="text" id="Наименование" required>
   <label>Категория</label><select id="Категория"></select>
+  <label>Важность</label><select id="Важность"></select>
   <label class="chk"><input type="checkbox" id="Напоминание"> Напоминание</label>
   <label>Дата</label><input type="date" id="Дата">
   <label class="chk"><input type="checkbox" id="Циклический"> Циклический</label>
@@ -75,6 +76,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <script>
 const CATS=['Блокнот','Дни памяти','Домашние дела','Фильмы','Книги'];
 const CYC=['1 год','1 мес.','1 нед','1 день'];
+const IMP=['Низкая','Обычная','Высокая'];
 const $=s=>document.querySelector(s);
 let url=localStorage.getItem('url')||'', items=[], tab='todo', cur=null;
 try{items=JSON.parse(localStorage.getItem('cache')||'[]')}catch(e){}
@@ -107,7 +109,7 @@ async function send(body){
 }
 
 function rowHtml(it){
-  const meta=[it['Категория'],yes(it['Напоминание'])&&it['Дата']?'🔔 '+fmt(it['Дата']):'',it['Комментарий']].filter(Boolean).join(' · ');
+  const meta=[it['Категория'],it['Важность']&&it['Важность']!=='Обычная'?'⚑ '+it['Важность']:'',yes(it['Напоминание'])&&it['Дата']?'🔔 '+fmt(it['Дата']):'',it['Комментарий']].filter(Boolean).join(' · ');
   return `<div class="row ${yes(it['Готово'])?'done':''}" data-r="${it.row}">
     <input type="checkbox" ${yes(it['Готово'])?'checked':''} data-c="${it.row}">
     <div class="t"><b>${esc(it['Наименование'])}</b>${meta?`<small>${esc(meta)}</small>`:''}</div></div>`;
@@ -151,12 +153,14 @@ $('#list').addEventListener('click',e=>{
 });
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
 
-$('#Категория').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-$('#Вид цикла').innerHTML='<option value="">—</option>'+CYC.map(c=>`<option>${c}</option>`).join('');
-const F=['Наименование','Категория','Дата','Вид цикла','Комментарий'],B=['Напоминание','Циклический','Готово'];
+const G=id=>document.getElementById(id);
+G('Категория').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+G('Важность').innerHTML=IMP.map(c=>`<option>${c}</option>`).join('');
+G('Вид цикла').innerHTML='<option value="">—</option>'+CYC.map(c=>`<option>${c}</option>`).join('');
+const F=['Наименование','Категория','Важность','Дата','Вид цикла','Комментарий'],B=['Напоминание','Циклический','Готово'];
 function openForm(it){
   cur=it||null;
-  F.forEach(k=>$('#'+CSS.escape(k)).value=it?(it[k]??''):(k==='Категория'?CATS[0]:''));
+  F.forEach(k=>G(k).value=it?(it[k]||(k==='Важность'?'Обычная':'')):(k==='Категория'?CATS[0]:k==='Важность'?'Обычная':''));
   B.forEach(k=>$('#'+k).checked=it?yes(it[k]):false);
   $('#del').style.display=it?'':'none';
   $('#dlg').showModal();
@@ -164,7 +168,7 @@ function openForm(it){
 $('#fab').onclick=()=>url?openForm(null):$('#gear').click();
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#f').onsubmit=()=>{
-  const d={};F.forEach(k=>d[k]=$('#'+CSS.escape(k)).value);
+  const d={};F.forEach(k=>d[k]=G(k).value);
   B.forEach(k=>d[k]=$('#'+k).checked?'Да':'Нет');
   d['Дата создания']=cur?cur['Дата создания']:ymd(new Date());
   send({row:cur?cur.row:0,data:d});
