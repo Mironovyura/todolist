@@ -47,7 +47,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 4</div>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 5</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -60,11 +60,11 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
   <label>Категория</label><select id="Категория"></select>
   <label>Важность</label><select id="Важность"></select>
   <label class="chk"><input type="checkbox" id="Напоминание"> Напоминание</label>
-  <label>Дата</label><input type="date" id="Дата">
+  <div id="wDate"><label>Дата</label><input type="date" id="Дата"></div>
   <label class="chk"><input type="checkbox" id="Циклический"> Циклический</label>
-  <label>Вид цикла</label><select id="Вид цикла"></select>
+  <div id="wCyc"><label>Вид цикла</label><select id="Вид цикла"></select></div>
   <label>Комментарий</label><textarea id="Комментарий" rows="2"></textarea>
-  <label class="chk"><input type="checkbox" id="Готово"> Готово</label>
+  <label class="chk" id="wDone"><input type="checkbox" id="Готово"> Готово</label>
   <div class="btns"><button type="button" class="del" id="del">Удалить</button><button type="button" id="cancel">Отмена</button><button type="submit" class="ok">Сохранить</button></div>
 </form></dialog>
 
@@ -169,17 +169,24 @@ function openForm(it){
   F.forEach(k=>G(k).value=it?(it[k]||(k==='Важность'?'Обычная':'')):(k==='Категория'?CATS[0]:k==='Важность'?'Обычная':''));
   B.forEach(k=>$('#'+k).checked=it?yes(it[k]):false);
   $('#del').style.display=it?'':'none';
+  sync();
   $('#dlg').showModal();
 }
 $('#fab').onclick=()=>url?openForm(null):$('#gear').click();
-G('Дата').onchange=()=>{if(G('Дата').value)G('Напоминание').checked=true};
-G('Вид цикла').onchange=()=>{if(G('Вид цикла').value)G('Циклический').checked=true};
-G('Циклический').onchange=()=>{const c=G('Циклический').checked,v=G('Вид цикла');
-  if(!c)v.value='';else if(!v.value)v.value='1 нед'};
+function sync(){
+  G('wDate').style.display=G('Напоминание').checked?'':'none';
+  G('wCyc').style.display=G('Циклический').checked?'':'none';
+  G('wDone').style.display=cur?'':'none';
+}
+G('Напоминание').onchange=()=>{if(G('Напоминание').checked&&!G('Дата').value)G('Дата').value=ymd(new Date());sync()};
+G('Циклический').onchange=()=>{const v=G('Вид цикла');
+  if(!G('Циклический').checked)v.value='';else if(!v.value)v.value='1 нед';sync()};
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#f').onsubmit=()=>{
   const d={};F.forEach(k=>d[k]=G(k).value);
   B.forEach(k=>d[k]=$('#'+k).checked?'Да':'Нет');
+  if(d['Напоминание']!=='Да')d['Дата']='';
+  if(d['Циклический']!=='Да')d['Вид цикла']='';
   d['Дата создания']=cur?cur['Дата создания']:ymd(new Date());
   send({row:cur?cur.row:0,data:d});
 };
