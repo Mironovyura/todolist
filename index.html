@@ -29,6 +29,8 @@ h2.late{color:var(--warn)}
 .fl.nm{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000,0 0 1px #000}
 .fl.lo{color:#34a853}
 .fl.hi{color:#e53935}
+.row.frozen{box-shadow:inset 3px 0 0 #6fb3ff}
+.x.on{opacity:1}
 .x{font-size:18px;padding:6px 2px;opacity:.65;flex:none}
 .lnk{color:var(--warn);font-size:13px;font-weight:600;margin-right:12px}
 .done b{text-decoration:line-through;color:var(--mute)}
@@ -53,7 +55,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 11</div>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 12</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -77,6 +79,8 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <dialog id="cfg"><form method="dialog">
   <label>Ссылка на веб-приложение Apps Script</label>
   <input type="url" id="url" placeholder="https://script.google.com/macros/s/.../exec">
+  <button type="button" id="diagBtn" style="margin-top:12px;color:var(--acc);font-weight:600">Проверить уведомления</button>
+  <pre id="diag" style="white-space:pre-wrap;font:13px/1.5 system-ui,sans-serif;color:var(--mute);margin-top:8px"></pre>
   <div class="btns"><button type="button" id="cfgCancel">Отмена</button><button type="submit" class="ok">Сохранить</button></div>
 </form></dialog>
 
@@ -154,10 +158,11 @@ function send(body){
 }
 
 function rowHtml(it){
+  const fr=yes(it['Заморожено']);
   const meta=[it['Категория'],yes(it['Напоминание'])&&it['Дата']?'🔔 '+fmt(it['Дата'])+(it['Время']?' '+it['Время']:''):'',yes(it['Циклический'])?('🔁 '+(it['Вид цикла']||'')).trim():'',it['Комментарий']].filter(Boolean).join(' · ');
-  return `<div class="row ${yes(it['Готово'])?'done':''}" data-r="${it.row}">
+  return `<div class="row ${yes(it['Готово'])?'done':''} ${fr?'frozen':''}" data-r="${it.row}">
     <input type="checkbox" ${yes(it['Готово'])?'checked':''} data-c="${it.row}">
-    <div class="t"><b>${esc(it['Наименование'])}</b>${meta?`<small>${esc(meta)}</small>`:''}</div><span class="fl ${IMPC[it['Важность']]||'nm'}" title="${esc(it['Важность']||'Обычная')}">⚑</span><button class="x" data-d="${it.row}" aria-label="Удалить">🗑</button></div>`;
+    <div class="t"><b>${esc(it['Наименование'])}</b>${meta?`<small>${esc(meta)}</small>`:''}</div><span class="fl ${IMPC[it['Важность']]||'nm'}" title="${esc(it['Важность']||'Обычная')}">⚑</span><button class="x ${fr?'on':''}" data-f="${it.row}" aria-label="${fr?'Разморозить':'Заморозить'}">❄</button><button class="x" data-d="${it.row}" aria-label="Удалить">🗑</button></div>`;
 }
 function group(title,arr,cls='',extra=''){
   return arr.length?`<h2 class="${cls}">${title}<span>${extra}${arr.length}</span></h2>`+arr.map(rowHtml).join(''):'';
@@ -172,13 +177,14 @@ function render(){
   else if(tab==='todo'){
     const cats=[...CATS,...new Set(items.map(i=>i['Категория']).filter(c=>c&&!CATS.includes(c)))];
     const by=a=>a.sort((x,y)=>String(x['Наименование']).localeCompare(String(y['Наименование']),'ru'));
-    const open=items.filter(i=>!yes(i['Готово'])),done=items.filter(i=>yes(i['Готово']));
+    const done=items.filter(i=>yes(i['Готово'])),frz=items.filter(i=>!yes(i['Готово'])&&yes(i['Заморожено'])),open=items.filter(i=>!yes(i['Готово'])&&!yes(i['Заморожено']));
     cats.forEach(c=>h+=group(c,by(open.filter(i=>i['Категория']===c))));
     h+=group('Без категории',by(open.filter(i=>!i['Категория'])));
+    h+=group('Заморожено',by(frz));
     h+=group('Выполнено',by(done),'','<button class="lnk" id="clr">Очистить</button>');
   }else{
     const t=ymd(new Date()),w=addDays(t,7);
-    const r=items.filter(i=>yes(i['Напоминание'])&&!yes(i['Готово'])&&i['Дата']).sort((a,b)=>(a['Дата']+(a['Время']||''))<(b['Дата']+(b['Время']||''))?-1:1);
+    const r=items.filter(i=>yes(i['Напоминание'])&&!yes(i['Готово'])&&!yes(i['Заморожено'])&&i['Дата']).sort((a,b)=>(a['Дата']+(a['Время']||''))<(b['Дата']+(b['Время']||''))?-1:1);
     h+=group('Просрочено',r.filter(i=>i['Дата']<t),'late');
     h+=group('Сегодня',r.filter(i=>i['Дата']===t));
     h+=group('На неделе',r.filter(i=>i['Дата']>t&&i['Дата']<=w));
@@ -189,6 +195,10 @@ function render(){
 }
 
 $('#list').addEventListener('click',e=>{
+  const fz=e.target.closest('[data-f]');
+  if(fz){const it=items.find(i=>i.row==fz.dataset.f);
+    if(it){const on=!yes(it['Заморожено']);send({row:it.row,data:{...it,'Заморожено':on?'Да':'Нет'}});
+      note(on?'Заморожено: уведомления и циклы приостановлены':'Разморожено')}return}
   const dl=e.target.closest('[data-d]');
   if(dl){const it=items.find(i=>i.row==dl.dataset.d);
     if(it&&confirm('Удалить «'+it['Наименование']+'»?'))send({row:it.row,del:1});return}
@@ -245,6 +255,22 @@ $('#f').onsubmit=()=>{
 $('#del').onclick=()=>{if(confirm('Удалить задачу?')){$('#dlg').close();send({row:cur.row,del:1})}};
 
 $('#gear').onclick=()=>{$('#url').value=url;$('#cfg').showModal()};
+$('#diagBtn').onclick=async()=>{
+  const o=$('#diag'),u=$('#url').value.trim();
+  if(!u){o.textContent='Сначала вставьте ссылку.';return}
+  o.textContent='Проверяю…';
+  try{
+    const r=await fetch(u+(u.includes('?')?'&':'?')+'test=1'),j=await r.json();
+    if(Array.isArray(j)){o.textContent='В таблице старая версия скрипта. Вставьте новый код и сделайте «Новую версию» развертывания.';return}
+    if(j.error&&j.ntfy===undefined){o.textContent='Ошибка скрипта: '+j.error;return}
+    o.textContent=[
+      j.topic_set?'✔ Тема в скрипте задана':'✘ В скрипте не заменена NTFY_TOPIC',
+      j.ntfy===200?'✔ Тест отправлен в ntfy (код 200)':'✘ ntfy ответил: '+(j.ntfy||j.error||'нет ответа'),
+      j.trigger===false?'✘ Проверка по минутам не запущена: выполните setupTriggers':(j.trigger?'✔ Проверка по минутам включена':'? Триггер не удалось проверить'),
+      j.last_tick?'Последняя проверка: '+j.last_tick:'✘ Проверка ещё ни разу не выполнялась'
+    ].join('\n');
+  }catch(e){o.textContent='Нет ответа от скрипта. Проверьте ссылку и версию развертывания.'}
+};
 $('#cfgCancel').onclick=()=>$('#cfg').close();
 $('#cfg form').onsubmit=()=>{url=$('#url').value.trim();localStorage.setItem('url',url);load()};
 
