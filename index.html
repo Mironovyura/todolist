@@ -47,6 +47,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 3</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -74,6 +75,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 </form></dialog>
 
 <script>
+window.onerror=(m,u,l)=>msg('Ошибка: '+m+' (строка '+l+')');
 const CATS=['Блокнот','Дни памяти','Домашние дела','Фильмы','Книги'];
 const CYC=['1 год','1 мес.','1 нед','1 день'];
 const IMP=['Низкая','Обычная','Высокая'];
@@ -95,16 +97,19 @@ function msg(t){const m=$('#msg');m.textContent=t;m.style.display=t?'block':'non
 async function load(){
   if(!url){render();return}
   try{
-    const r=await fetch(url);items=await r.json();
-    localStorage.setItem('cache',JSON.stringify(items));msg('');
+    const r=await fetch(url);const j=await r.json();
+    if(!Array.isArray(j)){msg('Ошибка таблицы: '+(j.error||'неверный ответ скрипта'));render();return}
+    items=j;localStorage.setItem('cache',JSON.stringify(items));msg('');
   }catch(e){msg('Нет связи с таблицей. Показаны сохранённые данные.')}
   render();
 }
 async function send(body){
   try{
-    await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+    if(!j||!j.ok){msg('Запись не сохранена: '+((j&&j.error)||'скрипт не ответил. Проверьте код скрипта и доступ «Все»'));return}
     msg('');
-  }catch(e){msg('Не удалось сохранить. Проверьте интернет.')}
+  }catch(e){msg('Не удалось сохранить. Проверьте интернет и ссылку в ⚙.');return}
   await load();
 }
 
@@ -166,6 +171,10 @@ function openForm(it){
   $('#dlg').showModal();
 }
 $('#fab').onclick=()=>url?openForm(null):$('#gear').click();
+G('Дата').onchange=()=>{if(G('Дата').value)G('Напоминание').checked=true};
+G('Вид цикла').onchange=()=>{if(G('Вид цикла').value)G('Циклический').checked=true};
+G('Циклический').onchange=()=>{const c=G('Циклический').checked,v=G('Вид цикла');
+  if(!c)v.value='';else if(!v.value)v.value='1 нед'};
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#f').onsubmit=()=>{
   const d={};F.forEach(k=>d[k]=G(k).value);
