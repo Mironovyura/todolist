@@ -49,7 +49,7 @@ input[type=text],input[type=date],input[type=url],select,textarea{width:100%;fon
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 9</div>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 10</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav>
@@ -143,7 +143,7 @@ function send(body){
 }
 
 function rowHtml(it){
-  const meta=[it['Категория'],it['Важность']&&it['Важность']!=='Обычная'?'⚑ '+it['Важность']:'',yes(it['Напоминание'])&&it['Дата']?'🔔 '+fmt(it['Дата'])+(it['Время']?' '+it['Время']:''):'',it['Комментарий']].filter(Boolean).join(' · ');
+  const meta=[it['Категория'],it['Важность']&&it['Важность']!=='Обычная'?'⚑ '+it['Важность']:'',yes(it['Напоминание'])&&it['Дата']?'🔔 '+fmt(it['Дата'])+(it['Время']?' '+it['Время']:''):'',yes(it['Циклический'])?('🔁 '+(it['Вид цикла']||'')).trim():'',it['Комментарий']].filter(Boolean).join(' · ');
   return `<div class="row ${yes(it['Готово'])?'done':''}" data-r="${it.row}">
     <input type="checkbox" ${yes(it['Готово'])?'checked':''} data-c="${it.row}">
     <div class="t"><b>${esc(it['Наименование'])}</b>${meta?`<small>${esc(meta)}</small>`:''}</div><button class="x" data-d="${it.row}" aria-label="Удалить">🗑</button></div>`;
