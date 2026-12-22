@@ -3,109 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f5c3f">
+<meta name="theme-color" content="#5f8f7a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <title>Задачи</title>
 <style>
-:root{--bg:#f3f1ea;--card:#fff;--ink:#1d2a22;--mute:#6b776f;--line:#dcd9cd;--acc:#1f5c3f;--warn:#b3402a}
-@media(prefers-color-scheme:dark){:root{--bg:#141a16;--card:#1d2620;--ink:#e8ece7;--mute:#92a097;--line:#2c382f;--acc:#5fbf8b;--warn:#e07a63}}
+:root{--bg:#f5f1ea;--card:#fffdf8;--ink:#3a3f44;--mute:#8a8f94;--line:#ebe5da;--acc:#a9d3bf;--on:#25382f;--at:#3f7a62;--warn:#d9827a;--hi:#e6a09c;--nm:#efd68a;--lo:#a3d3ad;--frz:#eaf2fb;--bell:#7f8fd1;--cyc:#5fb0aa;--snow:#7fa9de}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1e21;--card:#242a2e;--ink:#e7e9e6;--mute:#98a09c;--line:#2f373c;--acc:#9fd0b8;--on:#1c2a23;--at:#9fd0b8;--warn:#eaa39b;--hi:#e8a5a1;--nm:#ecd38a;--lo:#9fd0a8;--frz:#27323f;--bell:#a9b6ee;--cyc:#8fd0cb;--snow:#8fb8e8}}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
-h1{font-size:24px;font-weight:700;letter-spacing:-.3px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-#gear{font-size:22px;padding:6px;color:var(--mute)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 4px}
+h1{font-size:24px;font-weight:700}
+header button{padding:6px;color:var(--mute);font-size:22px}
 main{flex:1;overflow-y:auto;padding:4px 14px 100px}
-h2{font-size:14px;font-weight:600;color:var(--acc);margin:18px 4px 6px;display:flex;justify-content:space-between}
+h2{font-size:14px;font-weight:600;color:var(--at);margin:18px 4px 6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 h2.late{color:var(--warn)}
-.row{display:flex;gap:12px;align-items:center;background:var(--card);padding:11px 12px;border-bottom:1px solid var(--line)}
-.row:first-of-type{border-radius:10px 10px 0 0}.row:last-child{border-radius:0 0 10px 10px;border-bottom:0}.row:only-of-type{border-radius:10px}
-.row input{width:22px;height:22px;accent-color:var(--acc);flex:none}
-.t{flex:1;min-width:0}.t b{font-weight:500;display:block;overflow-wrap:anywhere}
-.t small{color:var(--mute);font-size:13px}
-.fl{font-size:20px;flex:none;line-height:1}
-.fl.nm{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000,0 0 1px #000}
-.fl.lo{color:#34a853}
-.fl.hi{color:#e53935}
-.row.frozen{box-shadow:inset 3px 0 0 #6fb3ff}
-.x.on{opacity:1}
-.x{font-size:18px;padding:6px 2px;opacity:.65;flex:none}
-.lnk{color:var(--warn);font-size:13px;font-weight:600;margin-right:12px}
+.chev{display:inline-block;font-style:normal;transition:transform .15s}.chev.c{transform:rotate(-90deg)}
+.grp{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;gap:10px;align-items:center;padding:11px 8px 11px 10px;border-bottom:1px solid var(--line);border-left:5px solid var(--nm)}
+.row:last-child{border-bottom-color:transparent}
+.row.p-hi{border-left-color:var(--hi)}.row.p-lo{border-left-color:var(--lo)}
+.row.frozen{background:var(--frz)}
+.row input{width:22px;height:22px;accent-color:var(--at);flex:none}
+.t{flex:1;min-width:0}.t b{font-weight:500;display:block;overflow-wrap:anywhere}.t .n{color:var(--mute);font-weight:400}
+.m{display:block;color:var(--mute);font-size:13px}.m i{font-style:normal;margin:0 6px}
+.ic{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:3px}.ic svg{width:14px;height:14px}.ic.bell{color:var(--bell)}.ic.cyc{color:var(--cyc)}
+.cm{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-top:3px;opacity:.85}
 .done b{text-decoration:line-through;color:var(--mute)}
+.ci{font-size:20px;flex:none}
+.x{padding:6px 4px;color:var(--mute);flex:none;display:flex}.x.on{color:var(--snow)}
+.lnk{color:var(--warn);font-size:13px;font-weight:600;margin-left:12px}
 .empty{text-align:center;color:var(--mute);margin-top:60px;padding:0 20px}
-#fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:16px;background:var(--acc);color:#fff;font-size:30px;box-shadow:0 4px 14px #0004}
+#fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:16px;background:var(--acc);color:var(--on);font-size:30px;box-shadow:0 4px 14px #0003}
 nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:16px 0;font-weight:600;color:var(--mute);border-top:3px solid transparent}
-nav button.on{color:var(--acc);border-top-color:var(--acc)}
-dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,440px);background:var(--card);color:var(--ink)}
+nav button.on{color:var(--at);border-top-color:var(--acc)}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,440px);background:var(--card);color:var(--ink);max-height:92vh}
 dialog::backdrop{background:#0007}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
-input[type=text],input[type=date],input[type=url],select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=date],input[type=time],input[type=url],input[type=number],select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .chk{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:var(--ink);font-size:16px}
-.chk input{width:20px;height:20px;accent-color:var(--acc)}
-.btns{display:flex;gap:8px;margin-top:18px}
+.chk input{width:20px;height:20px;accent-color:var(--at)}
+.btns{display:flex;gap:8px;margin-top:16px}
 .btns button{flex:1;padding:12px;border-radius:10px;font-weight:600;border:1px solid var(--line)}
-.btns .ok{background:var(--acc);color:#fff;border-color:var(--acc)}
-.btns .del{color:var(--warn);flex:none}
+.btns .ok{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.btns .del{color:var(--warn)}
 #msg{background:var(--warn);color:#fff;text-align:center;padding:8px 12px;font-size:14px;display:none}
+#pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}#pal button{font-size:22px;padding:4px 6px;border-radius:8px}
+.grow{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}.grow b{flex:1;font-weight:500}.grow small{color:var(--mute)}
 </style>
 </head>
 <body>
 <div id="msg"></div>
-<header><h1 id="ttl">Список задач</h1><button id="gear" aria-label="Настройки">⚙</button></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 13</div>
+<header><h1 id="ttl">Список задач</h1><div><button id="gbtn" aria-label="Группы">▤</button><button id="gear" aria-label="Настройки">⚙</button></div></header>
+<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 15</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
-<nav>
-  <button data-t="todo" class="on">Список задач</button>
-  <button data-t="rem">Напоминания</button>
-</nav>
+<nav><button data-t="todo" class="on">Список задач</button><button data-t="rem">Напоминания</button></nav>
 
 <dialog id="dlg"><form method="dialog" id="f">
   <label>Наименование</label><input type="text" id="Наименование" required>
-  <label>Категория</label><select id="Категория"></select>
+  <label>Группа</label><select id="Категория"></select>
+  <label>Номер в группе (приоритет)</label><input type="number" id="Номер" min="1" inputmode="numeric">
   <label>Важность</label><select id="Важность"></select>
   <label class="chk"><input type="checkbox" id="Напоминание"> Напоминание</label>
   <div id="wDate"><label>Дата</label><input type="date" id="Дата"><label>Время</label><input type="time" id="Время"></div>
   <label class="chk"><input type="checkbox" id="Циклический"> Циклический</label>
   <div id="wCyc"><label>Вид цикла</label><select id="Вид цикла"></select></div>
-  <label>Комментарий</label><textarea id="Комментарий" rows="2"></textarea>
+  <label>Комментарий</label><textarea id="Комментарий" rows="3"></textarea>
   <label class="chk" id="wDone"><input type="checkbox" id="Готово"> Готово</label>
-  <div class="btns"><button type="button" class="del" id="del">Удалить</button><button type="button" id="cancel">Отмена</button><button type="submit" class="ok">Сохранить</button></div>
+  <div class="btns" id="sub"><button type="button" class="del" id="del">Удалить</button><button type="button" id="arch">В архив</button></div>
+  <div class="btns"><button type="button" id="cancel">Отмена</button><button type="submit" class="ok">Сохранить</button></div>
+</form></dialog>
+
+<dialog id="glist"><b>Группы</b><div id="gl"></div>
+  <div class="btns"><button type="button" id="glClose">Закрыть</button><button type="button" class="ok" id="glNew">+ Новая группа</button></div></dialog>
+
+<dialog id="gdlg"><form method="dialog" id="gf">
+  <label>Название</label><input type="text" id="gName" required>
+  <label>Значок (эмодзи)</label><input type="text" id="gIcon" maxlength="4">
+  <div id="pal"></div>
+  <div class="btns"><button type="button" class="del" id="gDel">Удалить</button><button type="button" id="gCancel">Отмена</button><button type="submit" class="ok">Сохранить</button></div>
 </form></dialog>
 
 <dialog id="cfg"><form method="dialog">
   <label>Ссылка на веб-приложение Apps Script</label>
   <input type="url" id="url" placeholder="https://script.google.com/macros/s/.../exec">
-  <button type="button" id="diagBtn" style="margin-top:12px;color:var(--acc);font-weight:600">Проверить уведомления</button>
+  <button type="button" id="diagBtn" style="margin-top:12px;color:var(--at);font-weight:600">Проверить уведомления</button>
   <pre id="diag" style="white-space:pre-wrap;font:13px/1.5 system-ui,sans-serif;color:var(--mute);margin-top:8px"></pre>
   <div class="btns"><button type="button" id="cfgCancel">Отмена</button><button type="submit" class="ok">Сохранить</button></div>
 </form></dialog>
 
 <script>
 window.onerror=(m,u,l)=>msg('Ошибка: '+m+' (строка '+l+')');
-const CATS=['Блокнот','Дни памяти','Домашние дела','Фильмы','Книги'];
+const $=s=>document.querySelector(s),G=id=>document.getElementById(id);
+const DEFG=[['Блокнот','📓'],['Дни памяти','🕊️'],['Домашние дела','🏠'],['Фильмы','🎬'],['Книги','📚']].map(([name,icon])=>({name,icon}));
 const CYC=['1 мин.','1 день','1 нед','1 мес.','1 год'];
-const IMP=['Низкая','Обычная','Высокая'],IMPL={'Низкая':'🟢','Обычная':'⚪','Высокая':'🔴'},IMPC={'Низкая':'lo','Обычная':'nm','Высокая':'hi'};
-const $=s=>document.querySelector(s);
-let url=localStorage.getItem('url')||'', items=[], tab='todo', cur=null;
-try{const c=JSON.parse(localStorage.getItem('cache')||'[]');items=Array.isArray(c)?c:[]}catch(e){items=[]}
+const IMP=['Низкая','Обычная','Высокая'],IMPL={'Низкая':'🟢','Обычная':'🟡','Высокая':'🔴'},IMPC={'Низкая':'lo','Обычная':'nm','Высокая':'hi'};
+const PAL='📓 📚 🎬 🏠 🛒 💼 💡 🎯 🕊️ 🎂 ✈️ 🧾 💊 🐾 🚗 🔧 🌱 🎁 📞 💰 🏋️ 🍳 🧹 ⭐'.split(' ');
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+let url=localStorage.getItem('url')||'',items=ld('cache',[]),groups=ld('groups',[]),col=ld('col',{}),tab='todo',cur=null,gcur=null,gafter=null,lastCat='';
+if(!Array.isArray(items))items=[];if(!Array.isArray(groups))groups=[];
+const sv=p=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const SVG={bell:sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>'),
+ cyc:sv('<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>'),
+ snow:sv('<path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/>'),
+ trash:sv('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>'),
+ arch:sv('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/>')};
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ymd(d)};
 const p2=n=>String(n).padStart(2,'0');
-function nextDT(dstr,tstr,c){
-  const [hh,mm]=(tstr||'09:00').split(':').map(Number),now=new Date();
-  let x=new Date(dstr+'T00:00');x.setHours(hh,mm,0,0);
-  const step=()=>{if(c==='1 мин.')x.setMinutes(x.getMinutes()+1);else if(c==='1 год')x.setFullYear(x.getFullYear()+1);
-    else if(c==='1 мес.')x.setMonth(x.getMonth()+1);else if(c==='1 нед')x.setDate(x.getDate()+7);else x.setDate(x.getDate()+1)};
-  if(c==='1 мин.'&&x<=now){x=new Date(now.getTime());x.setSeconds(0,0)}
-  let n=0;do{step()}while(x<=now&&n++<5000);
-  return {d:ymd(x),t:(tstr||c==='1 мин.')?p2(x.getHours())+':'+p2(x.getMinutes()):''};
-}
 const yes=v=>v==='Да';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function nd(v){
   if(v===''||v==null)return '';
   if(typeof v==='number'){const d=new Date(Math.round((v-25569)*86400000));return ymd(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}
@@ -115,28 +127,46 @@ function nd(v){
   return t;
 }
 const fmt=s=>{if(!s)return '';const d=new Date(s+'T00:00');return isNaN(d)?String(s):d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})};
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
 function nt(v){
   if(v===''||v==null)return '';
-  if(typeof v==='number'){const m=Math.round((v%1)*1440);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+  if(typeof v==='number'){const m=Math.round((v%1)*1440);return p2(Math.floor(m/60)%24)+':'+p2(m%60)}
   const m=/(\d{1,2}):(\d{2})/.exec(String(v));return m?m[1].padStart(2,'0')+':'+m[2]:'';
 }
+function nextDT(dstr,tstr,c){
+  const [hh,mm]=(tstr||'09:00').split(':').map(Number),now=new Date();
+  let x=new Date(dstr+'T00:00');x.setHours(hh,mm,0,0);
+  const step=()=>{if(c==='1 мин.')x.setMinutes(x.getMinutes()+1);else if(c==='1 год')x.setFullYear(x.getFullYear()+1);
+    else if(c==='1 мес.')x.setMonth(x.getMonth()+1);else if(c==='1 нед')x.setDate(x.getDate()+7);else x.setDate(x.getDate()+1)};
+  if(c==='1 мин.'&&x<=now){x=new Date(now.getTime());x.setSeconds(0,0)}
+  let n=0;do{step()}while(x<=now&&n++<5000);
+  return {d:ymd(x),t:(tstr||c==='1 мин.')?p2(x.getHours())+':'+p2(x.getMinutes()):''};
+}
 function msg(t){const m=$('#msg');m.style.background='';m.textContent=t;m.style.display=t?'block':'none'}
-function note(t){const m=$('#msg');m.style.background='#1f5c3f';m.textContent=t;m.style.display='block';
+function note(t){const m=$('#msg');m.style.background='#6f9e89';m.textContent=t;m.style.display='block';
   setTimeout(()=>{if(m.textContent===t)m.style.display='none'},3500)}
+const G_=()=>groups.length?groups:DEFG.map((g,i)=>({...g,row:i+2}));
+const gicon=n=>(G_().find(g=>g.name===n)||{}).icon||'🗂️';
 
+/* ---- обмен с таблицей ---- */
 async function load(keep){
   if(!url){render();return}
   try{
-    const r=await fetch(url);const j=await r.json();
-    if(!Array.isArray(j)){msg('Ошибка таблицы: '+(j.error||'неверный ответ скрипта'));render();return}
-    items=j;localStorage.setItem('cache',JSON.stringify(items));if(!keep)msg('');
+    const r=await fetch(url),j=await r.json();let a=j;
+    if(!Array.isArray(j)){if(j.error){msg('Ошибка таблицы: '+j.error);render();return}a=j.items;if(Array.isArray(j.groups))groups=j.groups}
+    if(!Array.isArray(a)){msg('Ошибка таблицы: неверный ответ скрипта');render();return}
+    items=a;localStorage.setItem('cache',JSON.stringify(items));localStorage.setItem('groups',JSON.stringify(groups));
+    if(!keep)msg('');
   }catch(e){msg('Нет связи с таблицей. Показаны сохранённые данные.')}
   render();
 }
 let pending=0,q=Promise.resolve(),warned=false;
 function apply(b){
+  if(b.g){const gs=G_();
+    if(b.g==='add')groups=[...gs,{row:gs.reduce((m,g)=>Math.max(m,g.row),1)+1,name:b.name,icon:b.icon}];
+    else if(b.g==='edit'){const o=gs.find(g=>g.row===b.row);groups=gs.map(g=>g.row===b.row?{...g,name:b.name,icon:b.icon}:g);
+      if(o&&o.name!==b.name)items=items.map(i=>i['Категория']===o.name?{...i,'Категория':b.name}:i)}
+    else groups=gs.filter(g=>g.row!==b.row).map(g=>g.row>b.row?{...g,row:g.row-1}:g);
+    return}
   if(b.del){items=items.filter(i=>i.row!=b.row).map(i=>i.row>b.row?{...i,row:i.row-1}:i);return}
   if(b.row){items=items.map(i=>i.row==b.row?{...i,...b.data,row:b.row}:i);return}
   const r=items.reduce((m,i)=>Math.max(m,i.row||0),1)+1;
@@ -157,104 +187,151 @@ function send(body){
   return q;
 }
 
-function rowHtml(it){
-  const fr=yes(it['Заморожено']);
-  const meta=[it['Категория'],yes(it['Напоминание'])&&it['Дата']?'🔔 '+fmt(it['Дата'])+(it['Время']?' '+it['Время']:''):'',yes(it['Циклический'])?('🔁 '+(it['Вид цикла']||'')).trim():'',it['Комментарий']].filter(Boolean).join(' · ');
-  return `<div class="row ${yes(it['Готово'])?'done':''} ${fr?'frozen':''}" data-r="${it.row}">
-    <input type="checkbox" ${yes(it['Готово'])?'checked':''} data-c="${it.row}">
-    <div class="t"><b>${esc(it['Наименование'])}</b>${meta?`<small>${esc(meta)}</small>`:''}</div><span class="fl ${IMPC[it['Важность']]||'nm'}" title="${esc(it['Важность']||'Обычная')}">⚑</span><button class="x ${fr?'on':''}" data-f="${it.row}" aria-label="${fr?'Разморозить':'Заморозить'}">❄</button><button class="x" data-d="${it.row}" aria-label="Удалить">🗑</button></div>`;
+/* ---- список ---- */
+function rowHtml(it,o){
+  const fr=yes(it['Заморожено']),dn=yes(it['Готово']),cm=String(it['Комментарий']||'').trim();
+  const parts=[];
+  if(o.cat&&it['Категория'])parts.push(esc(it['Категория']));
+  if(yes(it['Напоминание'])&&it['Дата'])parts.push(`<span class="ic bell">${SVG.bell}</span>${esc(fmt(it['Дата']))}${it['Время']?' '+esc(it['Время']):''}`);
+  if(yes(it['Циклический']))parts.push(`<span class="ic cyc">${SVG.cyc}</span>${esc(it['Вид цикла']||'')}`);
+  const n=parseFloat(it['Номер']),num=o.num&&!isNaN(n)?`<span class="n">${n}. </span>`:'';
+  const act=o.done?`<button class="x" data-a="${it.row}" aria-label="В архив">${SVG.arch}</button>`
+    :`<button class="x ${fr?'on':''}" data-f="${it.row}" aria-label="Заморозить">${SVG.snow}</button>`;
+  return `<div class="row p-${IMPC[it['Важность']]||'nm'} ${dn?'done':''} ${fr?'frozen':''}" data-r="${it.row}">
+    <input type="checkbox" ${dn?'checked':''} data-c="${it.row}">
+    <div class="t"><b>${num}${esc(it['Наименование'])}</b>${parts.length?`<small class="m">${parts.join('<i>·</i>')}</small>`:''}${cm?`<small class="cm">${esc(cm)}</small>`:''}</div>
+    <span class="ci">${gicon(it['Категория'])}</span>${act}<button class="x" data-d="${it.row}" aria-label="Удалить">${SVG.trash}</button></div>`;
 }
-function group(title,arr,cls='',extra=''){
-  return arr.length?`<h2 class="${cls}">${title}<span>${extra}${arr.length}</span></h2>`+arr.map(rowHtml).join(''):'';
+function group(t,a,o={}){
+  if(!a.length&&!o.empty)return '';
+  const k=tab+':'+t,c=col[k];
+  return `<h2 data-g="${esc(k)}" class="${o.cls||''}"><span><i class="chev ${c?'c':''}">▾</i> ${o.icon?o.icon+' ':''}${esc(t)}</span><span>${o.extra||''}${a.length}</span></h2>`+(c||!a.length?'':`<div class="grp">${a.map(i=>rowHtml(i,o)).join('')}</div>`);
 }
 function render(){
   if(!Array.isArray(items))items=[];
   items=items.map(i=>({...i,'Дата':nd(i['Дата']),'Дата создания':nd(i['Дата создания']),'Время':nt(i['Время'])}));
   $('#ttl').textContent=tab==='todo'?'Список задач':'Напоминания';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-  let h='';
-  if(!url){h='<div class="empty">Нажмите ⚙ и вставьте ссылку на Google Apps Script.</div>'}
+  const vis=items.filter(i=>!yes(i['Архивировано'])),gs=G_();let h='';
+  if(!url)h='<div class="empty">Нажмите ⚙ и вставьте ссылку на Google Apps Script.</div>';
   else if(tab==='todo'){
-    const cats=[...CATS,...new Set(items.map(i=>i['Категория']).filter(c=>c&&!CATS.includes(c)))];
-    const by=a=>a.sort((x,y)=>String(x['Наименование']).localeCompare(String(y['Наименование']),'ru'));
-    const done=items.filter(i=>yes(i['Готово'])),frz=items.filter(i=>!yes(i['Готово'])&&yes(i['Заморожено'])),open=items.filter(i=>!yes(i['Готово'])&&!yes(i['Заморожено']));
-    cats.forEach(c=>h+=group(c,by(open.filter(i=>i['Категория']===c))));
-    h+=group('Без категории',by(open.filter(i=>!i['Категория'])));
-    h+=group('Заморожено',by(frz));
-    h+=group('Выполнено',by(done),'','<button class="lnk" id="clr">Очистить</button>');
+    const gi=c=>{const k=gs.findIndex(g=>g.name===c);return k<0?999:k},nm=i=>{const n=parseFloat(i['Номер']);return isNaN(n)?1e9:n};
+    const by=a=>a.sort((x,y)=>gi(x['Категория'])-gi(y['Категория'])||nm(x)-nm(y)||String(x['Наименование']).localeCompare(String(y['Наименование']),'ru'));
+    const done=vis.filter(i=>yes(i['Готово'])),frz=vis.filter(i=>!yes(i['Готово'])&&yes(i['Заморожено'])),open=vis.filter(i=>!yes(i['Готово'])&&!yes(i['Заморожено']));
+    const names=[...gs.map(g=>g.name),...new Set(open.map(i=>i['Категория']).filter(c=>c&&!gs.some(g=>g.name===c)))];
+    names.forEach(c=>h+=group(c,by(open.filter(i=>i['Категория']===c)),{icon:gicon(c),num:1,empty:1}));
+    h+=group('Без категории',by(open.filter(i=>!i['Категория'])),{num:1});
+    h+=group('Заморожено',by(frz),{cat:1,icon:'❄️'});
+    h+=group('Выполнено',by(done),{cat:1,done:1,extra:'<button class="lnk" id="aar">В архив</button><button class="lnk" id="clr">Очистить</button>'});
   }else{
-    const t=ymd(new Date()),w=addDays(t,7);
-    const r=items.filter(i=>yes(i['Напоминание'])&&!yes(i['Готово'])&&!yes(i['Заморожено'])&&i['Дата']).sort((a,b)=>(a['Дата']+(a['Время']||''))<(b['Дата']+(b['Время']||''))?-1:1);
-    h+=group('Просрочено',r.filter(i=>i['Дата']<t),'late');
-    h+=group('Сегодня',r.filter(i=>i['Дата']===t));
-    h+=group('На неделе',r.filter(i=>i['Дата']>t&&i['Дата']<=w));
-    h+=group('Позже',r.filter(i=>i['Дата']>w));
+    const t=ymd(new Date()),tm=addDays(t,1),w=addDays(t,7),k=i=>i['Дата']+(i['Время']||'');
+    const r=vis.filter(i=>yes(i['Напоминание'])&&!yes(i['Готово'])&&!yes(i['Заморожено'])&&i['Дата']).sort((a,b)=>k(a)<k(b)?-1:1),o={cat:1};
+    h+=group('Просрочено',r.filter(i=>i['Дата']<t),{...o,cls:'late'});
+    h+=group('Сегодня',r.filter(i=>i['Дата']===t),o);
+    h+=group('Завтра',r.filter(i=>i['Дата']===tm),o);
+    h+=group('На неделе',r.filter(i=>i['Дата']>tm&&i['Дата']<=w),o);
+    h+=group('Позже',r.filter(i=>i['Дата']>w),o);
   }
   if(!h)h='<div class="empty">Здесь пока пусто. Нажмите +, чтобы добавить.</div>';
   $('#list').innerHTML=h;
 }
-
 $('#list').addEventListener('click',e=>{
-  const fz=e.target.closest('[data-f]');
-  if(fz){const it=items.find(i=>i.row==fz.dataset.f);
-    if(it){const on=!yes(it['Заморожено']);send({row:it.row,data:{...it,'Заморожено':on?'Да':'Нет'}});
-      note(on?'Заморожено: уведомления и циклы приостановлены':'Разморожено')}return}
-  const dl=e.target.closest('[data-d]');
-  if(dl){const it=items.find(i=>i.row==dl.dataset.d);
-    if(it&&confirm('Удалить «'+it['Наименование']+'»?'))send({row:it.row,del:1});return}
-  if(e.target.id==='clr'){
-    const d=items.filter(i=>yes(i['Готово'])).sort((a,b)=>b.row-a.row);
+  const T=e.target,find=a=>items.find(i=>i.row==a);
+  let b=T.closest('[data-f]');
+  if(b){const it=find(b.dataset.f);if(it){const on=!yes(it['Заморожено']);send({row:it.row,data:{...it,'Заморожено':on?'Да':'Нет'}});note(on?'Заморожено: уведомления и циклы приостановлены':'Разморожено')}return}
+  if(b=T.closest('[data-a]')){const it=find(b.dataset.a);if(it){send({row:it.row,data:{...it,'Архивировано':'Да'}});note('Перенесено в архив')}return}
+  if(b=T.closest('[data-d]')){const it=find(b.dataset.d);if(it&&confirm('Удалить «'+it['Наименование']+'»?'))send({row:it.row,del:1});return}
+  if(T.id==='aar'){const d=items.filter(i=>yes(i['Готово'])&&!yes(i['Архивировано']));
+    if(d.length&&confirm('Перенести выполненные в архив ('+d.length+')?'))d.forEach(i=>send({row:i.row,data:{...i,'Архивировано':'Да'}}));return}
+  if(T.id==='clr'){const d=items.filter(i=>yes(i['Готово'])&&!yes(i['Архивировано'])).sort((a,b)=>b.row-a.row);
     if(d.length&&confirm('Удалить выполненные задачи ('+d.length+')?'))d.forEach(i=>send({row:i.row,del:1}));return}
-  const c=e.target.dataset.c;
+  if(b=T.closest('h2[data-g]')){const k=b.dataset.g;col[k]=!col[k];localStorage.setItem('col',JSON.stringify(col));render();return}
+  const c=T.dataset.c;
   if(c){
-    const it=items.find(i=>i.row==c);
+    const it=find(c);
     if(yes(it['Готово'])){send({row:+c,data:{...it,'Готово':'Нет'}});return}
     if(yes(it['Циклический'])&&it['Дата']&&it['Вид цикла']){
       const nx=nextDT(it['Дата'],it['Время'],it['Вид цикла']);
       send({row:+c,data:{...it,'Дата':nx.d,'Время':nx.t}});
       note('Циклическая задача: перенесена на '+fmt(nx.d)+(nx.t?' '+nx.t:''));
-    }
-    else send({row:+c,data:{...it,'Готово':'Да'}});
+    }else send({row:+c,data:{...it,'Готово':'Да'}});
     return;
   }
-  const r=e.target.closest('.row');if(r)openForm(items.find(i=>i.row==r.dataset.r));
+  const r=T.closest('.row');if(r)openForm(find(r.dataset.r));
 });
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
 
-const G=id=>document.getElementById(id);
-G('Категория').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+/* ---- форма задачи ---- */
 G('Важность').innerHTML=IMP.map(c=>`<option value="${c}">${IMPL[c]} ${c}</option>`).join('');
 G('Вид цикла').innerHTML='<option value="">—</option>'+CYC.map(c=>`<option>${c}</option>`).join('');
-const F=['Наименование','Категория','Важность','Дата','Время','Вид цикла','Комментарий'],B=['Напоминание','Циклический','Готово'];
-function openForm(it){
-  cur=it||null;
-  F.forEach(k=>G(k).value=it?(it[k]||(k==='Важность'?'Обычная':'')):(k==='Категория'?CATS[0]:k==='Важность'?'Обычная':''));
-  B.forEach(k=>$('#'+k).checked=it?yes(it[k]):false);
-  $('#del').style.display=it?'':'none';
-  sync();
-  $('#dlg').showModal();
-}
-$('#fab').onclick=()=>url?openForm(null):$('#gear').click();
+const B=['Напоминание','Циклический','Готово'];
+function fillCats(v){const n=G_().map(g=>g.name);if(v&&!n.includes(v))n.push(v);
+  G('Категория').innerHTML=n.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="__new__">➕ Новая группа…</option>';
+  G('Категория').value=v||n[0];lastCat=G('Категория').value}
+const nextNum=c=>Math.max(0,...items.filter(i=>i['Категория']===c&&!yes(i['Архивировано'])).map(i=>parseFloat(i['Номер'])||0))+1;
 function sync(){
   G('wDate').style.display=G('Напоминание').checked?'':'none';
   G('wCyc').style.display=G('Циклический').checked?'':'none';
   G('wDone').style.display=cur?'':'none';
+  G('sub').style.display=cur?'':'none';
 }
 G('Напоминание').onchange=()=>{if(G('Напоминание').checked&&!G('Дата').value)G('Дата').value=ymd(new Date());sync()};
-G('Циклический').onchange=()=>{const v=G('Вид цикла');
-  if(!G('Циклический').checked)v.value='';else if(!v.value)v.value='1 нед';sync()};
-$('#cancel').onclick=()=>$('#dlg').close();
+G('Циклический').onchange=()=>{const v=G('Вид цикла');if(!G('Циклический').checked)v.value='';else if(!v.value)v.value='1 нед';sync()};
+G('Категория').onchange=()=>{const v=G('Категория').value;
+  if(v==='__new__'){G('Категория').value=lastCat;openG(null,n=>{fillCats(n);if(!cur)G('Номер').value=nextNum(n)});return}
+  lastCat=v;if(!cur)G('Номер').value=nextNum(v)};
+function openForm(it){
+  cur=it||null;
+  fillCats(it?it['Категория']:(G_()[0]||{}).name);
+  ['Наименование','Дата','Время','Комментарий'].forEach(k=>G(k).value=it?(it[k]||''):'');
+  G('Важность').value=it&&it['Важность']||'Обычная';
+  G('Вид цикла').value=it&&it['Вид цикла']||'';
+  G('Номер').value=it?(it['Номер']===''||it['Номер']==null?'':it['Номер']):nextNum(G('Категория').value);
+  B.forEach(k=>G(k).checked=it?yes(it[k]):false);
+  sync();G('dlg').showModal();
+}
+$('#fab').onclick=()=>url?openForm(null):$('#gear').click();
+$('#cancel').onclick=()=>G('dlg').close();
 $('#f').onsubmit=()=>{
-  const d={};F.forEach(k=>d[k]=G(k).value);
-  B.forEach(k=>d[k]=$('#'+k).checked?'Да':'Нет');
+  const d={};['Наименование','Категория','Важность','Дата','Время','Вид цикла','Комментарий'].forEach(k=>d[k]=G(k).value);
+  d['Номер']=G('Номер').value===''?'':Number(G('Номер').value);
+  B.forEach(k=>d[k]=G(k).checked?'Да':'Нет');
   if(d['Напоминание']!=='Да'){d['Дата']='';d['Время']=''}
   if(d['Циклический']!=='Да')d['Вид цикла']='';
   d['Дата создания']=cur?cur['Дата создания']:ymd(new Date());
   send({row:cur?cur.row:0,data:d});
 };
-$('#del').onclick=()=>{if(confirm('Удалить задачу?')){$('#dlg').close();send({row:cur.row,del:1})}};
+$('#del').onclick=()=>{if(confirm('Удалить задачу?')){G('dlg').close();send({row:cur.row,del:1})}};
+$('#arch').onclick=()=>{G('dlg').close();send({row:cur.row,data:{...cur,'Архивировано':'Да'}});note('Перенесено в архив')};
 
-$('#gear').onclick=()=>{$('#url').value=url;$('#cfg').showModal()};
+/* ---- группы ---- */
+function renderGL(){
+  G('gl').innerHTML=G_().map(g=>`<div class="grow" data-ge="${g.row}"><span class="ci">${esc(g.icon)}</span><b>${esc(g.name)}</b><small>${items.filter(i=>i['Категория']===g.name).length}</small></div>`).join('');
+}
+function openG(g,after){
+  gcur=g;gafter=after||null;
+  G('gName').value=g?g.name:'';G('gIcon').value=g?g.icon:'📁';G('gDel').style.display=g?'':'none';G('gdlg').showModal();
+}
+G('pal').innerHTML=PAL.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('');
+G('pal').onclick=e=>{const b=e.target.closest('[data-e]');if(b)G('gIcon').value=b.dataset.e};
+$('#gbtn').onclick=()=>{renderGL();G('glist').showModal()};
+$('#glClose').onclick=()=>G('glist').close();
+$('#glNew').onclick=()=>openG(null);
+G('gl').onclick=e=>{const r=e.target.closest('[data-ge]');if(r)openG(G_().find(g=>g.row==r.dataset.ge))};
+$('#gCancel').onclick=()=>G('gdlg').close();
+$('#gf').onsubmit=()=>{
+  const name=G('gName').value.trim(),icon=G('gIcon').value.trim()||'📁';
+  if(!name||G_().some(g=>g.name===name&&(!gcur||g.row!==gcur.row))){note('Группа с таким названием уже есть');return}
+  send({g:gcur?'edit':'add',row:gcur?gcur.row:0,name,icon});
+  if(gafter)gafter(name);renderGL();
+};
+$('#gDel').onclick=()=>{
+  if(items.some(i=>i['Категория']===gcur.name)){note('В группе есть задачи: сначала перенесите или удалите их');return}
+  if(confirm('Удалить группу «'+gcur.name+'»?')){G('gdlg').close();send({g:'del',row:gcur.row});renderGL()}
+};
+
+/* ---- настройки ---- */
+$('#gear').onclick=()=>{$('#url').value=url;G('cfg').showModal()};
 $('#diagBtn').onclick=async()=>{
   const o=$('#diag'),u=$('#url').value.trim();
   if(!u){o.textContent='Сначала вставьте ссылку.';return}
@@ -266,12 +343,13 @@ $('#diagBtn').onclick=async()=>{
     o.textContent=[
       j.topic_set?'✔ Канал: '+(j.channel||'ntfy'):'✘ Канал не настроен: заполните TG_TOKEN и TG_CHAT (Telegram) или NTFY_TOPIC',
       j.ntfy===200?'✔ Тест отправлен (код 200)':'✘ Ответ '+(j.ntfy||j.error||'нет')+(j.ntfy===429?' — лимит ntfy, используйте Telegram':j.ntfy===401?' — неверный токен':j.ntfy===400?' — не найден чат: нажмите Start у бота':''),
+      j.ntfy!==200&&j.detail?'Ответ сервиса: '+j.detail:'',
       j.trigger===false?'✘ Проверка по минутам не запущена: выполните setupTriggers':(j.trigger?'✔ Проверка по минутам включена':'? Триггер не удалось проверить'),
       j.last_tick?'Последняя проверка: '+j.last_tick:'✘ Проверка ещё ни разу не выполнялась'
-    ].join('\n');
+    ].filter(Boolean).join('\n');
   }catch(e){o.textContent='Нет ответа от скрипта. Проверьте ссылку и версию развертывания.'}
 };
-$('#cfgCancel').onclick=()=>$('#cfg').close();
+$('#cfgCancel').onclick=()=>G('cfg').close();
 $('#cfg form').onsubmit=()=>{url=$('#url').value.trim();localStorage.setItem('url',url);load()};
 
 render();load();
