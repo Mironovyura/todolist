@@ -3,23 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#5f8f7a">
+<meta name="theme-color" content="#d6eadf">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <title>Задачи</title>
 <style>
-:root{--bg:#f5f1ea;--card:#fffdf8;--ink:#3a3f44;--mute:#8a8f94;--line:#ebe5da;--acc:#a9d3bf;--on:#25382f;--at:#3f7a62;--warn:#d9827a;--hi:#e6a09c;--nm:#efd68a;--lo:#a3d3ad;--frz:#eaf2fb;--bell:#7f8fd1;--cyc:#5fb0aa;--snow:#7fa9de}
-@media(prefers-color-scheme:dark){:root{--bg:#1a1e21;--card:#242a2e;--ink:#e7e9e6;--mute:#98a09c;--line:#2f373c;--acc:#9fd0b8;--on:#1c2a23;--at:#9fd0b8;--warn:#eaa39b;--hi:#e8a5a1;--nm:#ecd38a;--lo:#9fd0a8;--frz:#27323f;--bell:#a9b6ee;--cyc:#8fd0cb;--snow:#8fb8e8}}
+:root{--bg:#eef4f1;--hd:#d6eadf;--card:#fdfefd;--ink:#34413b;--mute:#7f8d86;--line:#e1ebe6;--acc:#b9dccb;--on:#2b4a3c;--at:#4f8f74;--warn:#e29a93;--hi:#eda9a5;--nm:#f3df9a;--lo:#aedbb6;--frz:#e4eefa;--bell:#8d9be0;--cyc:#6fbdb6;--snow:#86aee3}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 4px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;background:var(--hd)}
 h1{font-size:24px;font-weight:700}
 header button{padding:6px;color:var(--mute);font-size:22px}
 main{flex:1;overflow-y:auto;padding:4px 14px 100px}
-h2{font-size:14px;font-weight:600;color:var(--at);margin:18px 4px 6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-h2.late{color:var(--warn)}
+h2{font-size:14px;font-weight:600;color:var(--ink);background:#d3e9df;padding:7px 12px;border-radius:12px;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+h2.late{color:#9b4a43}
 .chev{display:inline-block;font-style:normal;transition:transform .15s}.chev.c{transform:rotate(-90deg)}
 .grp{background:var(--card);border-radius:12px;overflow:hidden}
 .row{display:flex;gap:10px;align-items:center;padding:11px 8px 11px 10px;border-bottom:1px solid var(--line);border-left:5px solid var(--nm)}
@@ -31,13 +30,15 @@ h2.late{color:var(--warn)}
 .m{display:block;color:var(--mute);font-size:13px}.m i{font-style:normal;margin:0 6px}
 .ic{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:3px}.ic svg{width:14px;height:14px}.ic.bell{color:var(--bell)}.ic.cyc{color:var(--cyc)}
 .cm{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-top:3px;opacity:.85}
+.cm.cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.cb{display:flex;gap:16px;margin-top:2px}.cbtn{color:var(--at);font-size:13px;font-weight:600;padding:4px 0}[hidden]{display:none!important}
 .done b{text-decoration:line-through;color:var(--mute)}
 .ci{font-size:20px;flex:none}
 .x{padding:6px 4px;color:var(--mute);flex:none;display:flex}.x.on{color:var(--snow)}
 .lnk{color:var(--warn);font-size:13px;font-weight:600;margin-left:12px}
 .empty{text-align:center;color:var(--mute);margin-top:60px;padding:0 20px}
 #fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:16px;background:var(--acc);color:var(--on);font-size:30px;box-shadow:0 4px 14px #0003}
-nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{display:flex;background:var(--hd);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:16px 0;font-weight:600;color:var(--mute);border-top:3px solid transparent}
 nav button.on{color:var(--at);border-top-color:var(--acc)}
 dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,440px);background:var(--card);color:var(--ink);max-height:92vh}
@@ -57,11 +58,11 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
 </head>
 <body>
 <div id="msg"></div>
-<header><h1 id="ttl">Список задач</h1><div><button id="gbtn" aria-label="Группы">▤</button><button id="gear" aria-label="Настройки">⚙</button></div></header>
-<div style="padding:0 18px;color:var(--mute);font-size:12px">версия 15</div>
+<header><h1 id="ttl">Напоминания</h1><div><button id="gbtn" aria-label="Группы">▤</button><button id="gear" aria-label="Настройки">⚙</button></div></header>
+<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 17</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
-<nav><button data-t="todo" class="on">Список задач</button><button data-t="rem">Напоминания</button></nav>
+<nav><button data-t="rem" class="on">Напоминания</button><button data-t="todo">Список задач</button></nav>
 
 <dialog id="dlg"><form method="dialog" id="f">
   <label>Наименование</label><input type="text" id="Наименование" required>
@@ -104,7 +105,7 @@ const CYC=['1 мин.','1 день','1 нед','1 мес.','1 год'];
 const IMP=['Низкая','Обычная','Высокая'],IMPL={'Низкая':'🟢','Обычная':'🟡','Высокая':'🔴'},IMPC={'Низкая':'lo','Обычная':'nm','Высокая':'hi'};
 const PAL='📓 📚 🎬 🏠 🛒 💼 💡 🎯 🕊️ 🎂 ✈️ 🧾 💊 🐾 🚗 🔧 🌱 🎁 📞 💰 🏋️ 🍳 🧹 ⭐'.split(' ');
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
-let url=localStorage.getItem('url')||'',items=ld('cache',[]),groups=ld('groups',[]),col=ld('col',{}),tab='todo',cur=null,gcur=null,gafter=null,lastCat='';
+let url=localStorage.getItem('url')||'',items=ld('cache',[]),groups=ld('groups',[]),col=ld('col',{}),tab='rem',cur=null,gcur=null,gafter=null,lastCat='',exp=new Set(),ci=0;
 if(!Array.isArray(items))items=[];if(!Array.isArray(groups))groups=[];
 const sv=p=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const SVG={bell:sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>'),
@@ -199,20 +200,21 @@ function rowHtml(it,o){
     :`<button class="x ${fr?'on':''}" data-f="${it.row}" aria-label="Заморозить">${SVG.snow}</button>`;
   return `<div class="row p-${IMPC[it['Важность']]||'nm'} ${dn?'done':''} ${fr?'frozen':''}" data-r="${it.row}">
     <input type="checkbox" ${dn?'checked':''} data-c="${it.row}">
-    <div class="t"><b>${num}${esc(it['Наименование'])}</b>${parts.length?`<small class="m">${parts.join('<i>·</i>')}</small>`:''}${cm?`<small class="cm">${esc(cm)}</small>`:''}</div>
+    <div class="t"><b>${num}${esc(it['Наименование'])}</b>${parts.length?`<small class="m">${parts.join('<i>·</i>')}</small>`:''}${cm?`<small class="cm ${exp.has(it.row)?'':'cl'}">${esc(cm)}</small><span class="cb"><button class="cbtn" data-x="${it.row}" ${exp.has(it.row)?'':'hidden'}>${exp.has(it.row)?'Свернуть':'Развернуть'}</button>${exp.has(it.row)?`<button class="cbtn" data-cp="${it.row}">Копировать</button>`:''}</span>`:''}</div>
     <span class="ci">${gicon(it['Категория'])}</span>${act}<button class="x" data-d="${it.row}" aria-label="Удалить">${SVG.trash}</button></div>`;
 }
 function group(t,a,o={}){
   if(!a.length&&!o.empty)return '';
   const k=tab+':'+t,c=col[k];
-  return `<h2 data-g="${esc(k)}" class="${o.cls||''}"><span><i class="chev ${c?'c':''}">▾</i> ${o.icon?o.icon+' ':''}${esc(t)}</span><span>${o.extra||''}${a.length}</span></h2>`+(c||!a.length?'':`<div class="grp">${a.map(i=>rowHtml(i,o)).join('')}</div>`);
+  const bg=o.cls==='late'?'#f8d9d6':['#d3e9df','#dcdff6','#fbe4d8','#f6ebbd','#e6daf1','#d2e8f1'][ci++%6];
+  return `<h2 data-g="${esc(k)}" class="${o.cls||''}" style="background:${bg}"><span><i class="chev ${c?'c':''}">▾</i> ${o.icon?o.icon+' ':''}${esc(t)}</span><span>${o.extra||''}${a.length}</span></h2>`+(c||!a.length?'':`<div class="grp">${a.map(i=>rowHtml(i,o)).join('')}</div>`);
 }
 function render(){
   if(!Array.isArray(items))items=[];
   items=items.map(i=>({...i,'Дата':nd(i['Дата']),'Дата создания':nd(i['Дата создания']),'Время':nt(i['Время'])}));
   $('#ttl').textContent=tab==='todo'?'Список задач':'Напоминания';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-  const vis=items.filter(i=>!yes(i['Архивировано'])),gs=G_();let h='';
+  ci=0;const vis=items.filter(i=>!yes(i['Архивировано'])),gs=G_();let h='';
   if(!url)h='<div class="empty">Нажмите ⚙ и вставьте ссылку на Google Apps Script.</div>';
   else if(tab==='todo'){
     const gi=c=>{const k=gs.findIndex(g=>g.name===c);return k<0?999:k},nm=i=>{const n=parseFloat(i['Номер']);return isNaN(n)?1e9:n};
@@ -225,7 +227,7 @@ function render(){
     h+=group('Выполнено',by(done),{cat:1,done:1,extra:'<button class="lnk" id="aar">В архив</button><button class="lnk" id="clr">Очистить</button>'});
   }else{
     const t=ymd(new Date()),tm=addDays(t,1),w=addDays(t,7),k=i=>i['Дата']+(i['Время']||'');
-    const r=vis.filter(i=>yes(i['Напоминание'])&&!yes(i['Готово'])&&!yes(i['Заморожено'])&&i['Дата']).sort((a,b)=>k(a)<k(b)?-1:1),o={cat:1};
+    const r=vis.filter(i=>yes(i['Напоминание'])&&!yes(i['Готово'])&&!yes(i['Заморожено'])&&i['Дата']).sort((a,b)=>k(a)<k(b)?-1:1),o={cat:1,clamp:1};
     h+=group('Просрочено',r.filter(i=>i['Дата']<t),{...o,cls:'late'});
     h+=group('Сегодня',r.filter(i=>i['Дата']===t),o);
     h+=group('Завтра',r.filter(i=>i['Дата']===tm),o);
@@ -234,10 +236,19 @@ function render(){
   }
   if(!h)h='<div class="empty">Здесь пока пусто. Нажмите +, чтобы добавить.</div>';
   $('#list').innerHTML=h;
+  document.querySelectorAll('.cm.cl').forEach(e=>{if(e.scrollHeight>e.clientHeight+1){const b=e.parentNode.querySelector('[data-x]');if(b)b.hidden=false}});
+}
+async function copy(t){
+  try{await navigator.clipboard.writeText(t)}
+  catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}
+  note('Комментарий скопирован');
 }
 $('#list').addEventListener('click',e=>{
   const T=e.target,find=a=>items.find(i=>i.row==a);
-  let b=T.closest('[data-f]');
+  let b=T.closest('[data-x]');
+  if(b){const k=+b.dataset.x;exp.has(k)?exp.delete(k):exp.add(k);render();return}
+  if(b=T.closest('[data-cp]')){const it=find(b.dataset.cp);if(it)copy(String(it['Комментарий']||''));return}
+  b=T.closest('[data-f]');
   if(b){const it=find(b.dataset.f);if(it){const on=!yes(it['Заморожено']);send({row:it.row,data:{...it,'Заморожено':on?'Да':'Нет'}});note(on?'Заморожено: уведомления и циклы приостановлены':'Разморожено')}return}
   if(b=T.closest('[data-a]')){const it=find(b.dataset.a);if(it){send({row:it.row,data:{...it,'Архивировано':'Да'}});note('Перенесено в архив')}return}
   if(b=T.closest('[data-d]')){const it=find(b.dataset.d);if(it&&confirm('Удалить «'+it['Наименование']+'»?'))send({row:it.row,del:1});return}
