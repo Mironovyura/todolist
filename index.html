@@ -63,7 +63,7 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Напоминания</h1><div><button id="gbtn" aria-label="Группы">▤</button><button id="gear" aria-label="Настройки">⚙</button></div></header>
-<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 19</div>
+<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 20</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav><button data-t="rem" class="on">Напоминания</button><button data-t="todo">Список задач</button></nav>
@@ -180,6 +180,9 @@ function note(t){const m=$('#msg');m.style.background='#cfe6da';m.style.color='#
   setTimeout(()=>{if(m.textContent===t)m.style.display='none'},3500)}
 const G_=()=>groups.length?groups:DEFG.map((g,i)=>({...g,row:i+2}));
 const gicon=n=>icoHtml((G_().find(g=>g.name===n)||{}).icon);
+const COL=[['#d3e9df','#6aa38a','#e4f1ea'],['#dcdff6','#8190d0','#e8eaf8'],['#fbe4d8','#d9967a','#fcece3'],['#f6ebbd','#c9ab58','#f9f2d6'],['#e6daf1','#a07fc4','#eee6f5'],['#d2e8f1','#6fa9c4','#e1f0f6'],['#f6d9de','#d4879a','#f9e6ea'],['#d0ebe8','#6bb5ae','#e0f2f0']];
+const gcol=n=>{const k=G_().findIndex(g=>g.name===n);return k<0?['#e6eee9','#86a899','#f1f5f2']:COL[k%8]};
+const gci=n=>{const c=gcol(n);return `<span class="ci" style="color:${c[1]};background:${c[2]}">${gicon(n)}</span>`};
 
 /* ---- обмен с таблицей ---- */
 async function load(keep){
@@ -234,13 +237,13 @@ function rowHtml(it,o){
   return `<div class="row p-${IMPC[it['Важность']]||'nm'} ${dn?'done':''} ${fr?'frozen':''}" data-r="${it.row}">
     <input type="checkbox" ${dn?'checked':''} data-c="${it.row}">
     <div class="t"><b>${num}${esc(it['Наименование'])}</b>${parts.length?`<small class="m">${parts.join('<i>·</i>')}</small>`:''}${cm?`<small class="cm ${exp.has(it.row)?'':'cl'}">${esc(cm)}</small><span class="cb"><button class="cbtn" data-x="${it.row}" ${exp.has(it.row)?'':'hidden'}>${exp.has(it.row)?'Свернуть':'Развернуть'}</button>${exp.has(it.row)?`<button class="cbtn" data-cp="${it.row}">Копировать</button>`:''}</span>`:''}</div>
-    <span class="ci">${gicon(it['Категория'])}</span>${act}<button class="x" data-d="${it.row}" aria-label="Удалить">${SVG.trash}</button></div>`;
+    ${gci(it['Категория'])}${act}<button class="x" data-d="${it.row}" aria-label="Удалить">${SVG.trash}</button></div>`;
 }
 function group(t,a,o={}){
   if(!a.length&&!o.empty)return '';
   const k=tab+':'+t,c=col[k];
-  const bg=o.cls==='late'?'#f8d9d6':['#d3e9df','#dcdff6','#fbe4d8','#f6ebbd','#e6daf1','#d2e8f1'][ci++%6];
-  return `<h2 data-g="${esc(k)}" class="${o.cls||''}" style="background:${bg}"><span><i class="chev ${c?'c':''}">▾</i> ${o.icon?`<span class="emo">${o.icon}</span> `:''}${esc(t)}</span><span>${o.extra||''}${a.length}</span></h2>`+(c||!a.length?'':`<div class="grp">${a.map(i=>rowHtml(i,o)).join('')}</div>`);
+  const bg=o.cls==='late'?'#f8d9d6':o.col?o.col[0]:COL[ci++%8][0];
+  return `<h2 data-g="${esc(k)}" class="${o.cls||''}" style="background:${bg}"><span><i class="chev ${c?'c':''}">▾</i> ${o.icon?`<span class="emo"${o.col?` style="color:${o.col[1]}"`:''}>${o.icon}</span> `:''}${esc(t)}</span><span>${o.extra||''}${a.length}</span></h2>`+(c||!a.length?'':`<div class="grp">${a.map(i=>rowHtml(i,o)).join('')}</div>`);
 }
 function render(){
   if(!Array.isArray(items))items=[];
@@ -254,7 +257,7 @@ function render(){
     const by=a=>a.sort((x,y)=>gi(x['Категория'])-gi(y['Категория'])||nm(x)-nm(y)||String(x['Наименование']).localeCompare(String(y['Наименование']),'ru'));
     const done=vis.filter(i=>yes(i['Готово'])),frz=vis.filter(i=>!yes(i['Готово'])&&yes(i['Заморожено'])),open=vis.filter(i=>!yes(i['Готово'])&&!yes(i['Заморожено']));
     const names=[...gs.map(g=>g.name),...new Set(open.map(i=>i['Категория']).filter(c=>c&&!gs.some(g=>g.name===c)))];
-    names.forEach(c=>h+=group(c,by(open.filter(i=>i['Категория']===c)),{icon:gicon(c),num:1,empty:1}));
+    names.forEach(c=>h+=group(c,by(open.filter(i=>i['Категория']===c)),{icon:gicon(c),col:gcol(c),num:1,empty:1}));
     h+=group('Без категории',by(open.filter(i=>!i['Категория'])),{num:1});
     h+=group('Заморожено',by(frz),{cat:1,icon:SVG.snow});
     h+=group('Выполнено',by(done),{cat:1,done:1,extra:'<button class="lnk" id="aar">В архив</button><button class="lnk" id="clr">Очистить</button>'});
@@ -350,7 +353,7 @@ $('#arch').onclick=()=>{G('dlg').close();send({row:cur.row,data:{...cur,'Арх�
 
 /* ---- группы ---- */
 function renderGL(){
-  G('gl').innerHTML=G_().map(g=>`<div class="grow" data-ge="${g.row}"><span class="ci">${icoHtml(g.icon)}</span><b>${esc(g.name)}</b><small>${items.filter(i=>i['Категория']===g.name).length}</small></div>`).join('');
+  G('gl').innerHTML=G_().map(g=>`<div class="grow" data-ge="${g.row}">${gci(g.name)}<b>${esc(g.name)}</b><small>${items.filter(i=>i['Категория']===g.name).length}</small></div>`).join('');
 }
 function openG(g,after){
   gcur=g;gafter=after||null;
