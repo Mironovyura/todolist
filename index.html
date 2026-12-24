@@ -63,7 +63,7 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
 <body>
 <div id="msg"></div>
 <header><h1 id="ttl">Напоминания</h1><div><button id="gbtn" aria-label="Группы">▤</button><button id="gear" aria-label="Настройки">⚙</button></div></header>
-<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 20</div>
+<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 21</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav><button data-t="rem" class="on">Напоминания</button><button data-t="todo">Список задач</button></nav>
@@ -236,7 +236,7 @@ function rowHtml(it,o){
     :`<button class="x ${fr?'on':''}" data-f="${it.row}" aria-label="Заморозить">${SVG.snow}</button>`;
   return `<div class="row p-${IMPC[it['Важность']]||'nm'} ${dn?'done':''} ${fr?'frozen':''}" data-r="${it.row}">
     <input type="checkbox" ${dn?'checked':''} data-c="${it.row}">
-    <div class="t"><b>${num}${esc(it['Наименование'])}</b>${parts.length?`<small class="m">${parts.join('<i>·</i>')}</small>`:''}${cm?`<small class="cm ${exp.has(it.row)?'':'cl'}">${esc(cm)}</small><span class="cb"><button class="cbtn" data-x="${it.row}" ${exp.has(it.row)?'':'hidden'}>${exp.has(it.row)?'Свернуть':'Развернуть'}</button>${exp.has(it.row)?`<button class="cbtn" data-cp="${it.row}">Копировать</button>`:''}</span>`:''}</div>
+    <div class="t"><b>${num}${esc(it['Наименование'])}</b>${parts.length?`<small class="m">${parts.join('<i>·</i>')}</small>`:''}${cm?`<small class="cm ${exp.has(it.row)?'':'cl'}">${esc(cm)}</small><span class="cb"><button class="cbtn" data-x="${it.row}" ${exp.has(it.row)?'':'hidden'}>${exp.has(it.row)?'Свернуть':'Развернуть'}</button><button class="cbtn" data-cp="${it.row}">Копировать</button></span>`:''}</div>
     ${gci(it['Категория'])}${act}<button class="x" data-d="${it.row}" aria-label="Удалить">${SVG.trash}</button></div>`;
 }
 function group(t,a,o={}){
