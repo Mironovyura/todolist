@@ -48,7 +48,7 @@ h2.late{color:#9b4a43}
 .empty{text-align:center;color:var(--mute);margin-top:60px;padding:0 20px}
 #fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:16px;background:var(--acc);color:var(--on);font-size:30px;box-shadow:0 2px 10px #00000018}
 nav{display:flex;background:var(--hd);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;padding:16px 0;font-weight:500;color:var(--mute);border-top:2px solid transparent}
+nav button{flex:1;padding:16px 0;font-size:15px;font-weight:500;color:var(--mute);border-top:2px solid transparent}
 nav button.on{color:var(--at);border-top-color:var(--acc)}
 dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,440px);background:var(--card);color:var(--ink);max-height:92vh}
 dialog::backdrop{background:#0007}
@@ -70,19 +70,19 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
 <body>
 <div id="msg"></div>
 <header><div class="brand"><svg viewBox="0 0 512 512" aria-label="Логотип"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe8dc"/><stop offset="1" stop-color="#93c6af"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg)"/><circle cx="256" cy="256" r="118" fill="none" stroke="#fff" stroke-width="20"/><path d="M206 262l38 38 68-82" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="343" cy="169" r="40" fill="#b1d7c5"/><circle cx="343" cy="169" r="30" fill="#f6c7a8"/></svg><h1 id="ttl">Напоминания</h1></div><div><button id="gbtn" aria-label="Группы">▤</button><button id="gear" aria-label="Настройки">⚙</button></div></header>
-<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 22</div>
+<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 24</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
-<nav><button data-t="rem" class="on">Напоминания</button><button data-t="todo">Список задач</button></nav>
+<nav><button data-t="rem" class="on">Напоминания</button><button data-t="todo">Список задач</button><button data-t="note">Заметки</button></nav>
 
 <dialog id="dlg"><form method="dialog" id="f">
   <label>Наименование</label><input type="text" id="Наименование" required>
   <label>Группа</label><select id="Категория"></select>
   <label>Номер в группе (приоритет)</label><input type="number" id="Номер" min="1" inputmode="numeric">
   <label>Важность</label><select id="Важность"></select>
-  <label class="chk"><input type="checkbox" id="Напоминание"> Напоминание</label>
+  <label class="chk"><input type="checkbox" id="Напоминание"> <span id="tRem">Напоминание</span></label>
   <div id="wDate"><label>Дата</label><input type="date" id="Дата"><label>Время</label><input type="time" id="Время"></div>
-  <label class="chk"><input type="checkbox" id="Циклический"> Циклический</label>
+  <label class="chk" id="lCyc"><input type="checkbox" id="Циклический"> Циклический</label>
   <div id="wCyc"><label>Вид цикла</label><select id="Вид цикла"></select></div>
   <label>Комментарий</label><textarea id="Комментарий" rows="3"></textarea>
   <label class="chk" id="wDone"><input type="checkbox" id="Готово"> Готово</label>
@@ -257,16 +257,17 @@ function group(t,a,o={}){
 function render(){
   if(!Array.isArray(items))items=[];
   items=items.map(i=>({...i,'Дата':nd(i['Дата']),'Дата создания':nd(i['Дата создания']),'Время':nt(i['Время'])}));
-  $('#ttl').textContent=tab==='todo'?'Список задач':'Напоминания';
+  $('#ttl').textContent={rem:'Напоминания',todo:'Список задач',note:'Заметки'}[tab];
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   ci=0;const vis=items.filter(i=>!yes(i['Архивировано'])),gs=G_();let h='';
   if(!url)h='<div class="empty">Нажмите ⚙ и вставьте ссылку на Google Apps Script.</div>';
-  else if(tab==='todo'){
+  else if(tab==='todo'||tab==='note'){
+    const base=tab==='note'?vis.filter(i=>!yes(i['Напоминание'])&&!yes(i['Циклический'])):vis;
     const gi=c=>{const k=gs.findIndex(g=>g.name===c);return k<0?999:k},nm=i=>{const n=parseFloat(i['Номер']);return isNaN(n)?1e9:n};
     const by=a=>a.sort((x,y)=>gi(x['Категория'])-gi(y['Категория'])||nm(x)-nm(y)||String(x['Наименование']).localeCompare(String(y['Наименование']),'ru'));
-    const done=vis.filter(i=>yes(i['Готово'])),frz=vis.filter(i=>!yes(i['Готово'])&&yes(i['Заморожено'])),open=vis.filter(i=>!yes(i['Готово'])&&!yes(i['Заморожено']));
+    const done=base.filter(i=>yes(i['Готово'])),frz=base.filter(i=>!yes(i['Готово'])&&yes(i['Заморожено'])),open=base.filter(i=>!yes(i['Готово'])&&!yes(i['Заморожено']));
     const names=[...gs.map(g=>g.name),...new Set(open.map(i=>i['Категория']).filter(c=>c&&!gs.some(g=>g.name===c)))];
-    names.forEach(c=>h+=group(c,by(open.filter(i=>i['Категория']===c)),{icon:gicon(c),col:gcol(c),num:1,empty:1}));
+    names.forEach(c=>h+=group(c,by(open.filter(i=>i['Категория']===c)),{icon:gicon(c),col:gcol(c),num:1,empty:tab==='todo'}));
     h+=group('Без категории',by(open.filter(i=>!i['Категория'])),{num:1});
     h+=group('Заморожено',by(frz),{cat:1,icon:SVG.snow});
     h+=group('Выполнено',by(done),{cat:1,done:1,extra:'<button class="lnk" id="aar">В архив</button><button class="lnk" id="clr">Очистить</button>'});
@@ -279,7 +280,7 @@ function render(){
     h+=group('На неделе',r.filter(i=>i['Дата']>tm&&i['Дата']<=w),o);
     h+=group('Позже',r.filter(i=>i['Дата']>w),o);
   }
-  if(!h)h='<div class="empty">Здесь пока пусто. Нажмите +, чтобы добавить.</div>';
+  if(!h)h=tab==='note'?'<div class="empty">Все записи заполнены: у каждой указано напоминание или цикл.</div>':'<div class="empty">Здесь пока пусто. Нажмите +, чтобы добавить.</div>';
   $('#list').innerHTML=h;
   document.querySelectorAll('.cm.cl').forEach(e=>{if(e.scrollHeight>e.clientHeight+1){const b=e.parentNode.querySelector('[data-x]');if(b)b.hidden=false}});
 }
