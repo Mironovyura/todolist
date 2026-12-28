@@ -1,0 +1,235 @@
+const SHEET = 'Задачи';
+const NTFY_TOPIC = 'ЗАМЕНИТЕ-НА-СВОЁ-СЛОВО'; // длинное уникальное имя из латиницы и цифр, например todo-yura-7391
+// Канал 1 (рекомендуется): Telegram-бот. Заполните оба значения, и ntfy использоваться не будет
+const TG_TOKEN = 'ВСТАВЬТЕ-СВОЙ-ТОКЕН';  // токен от @BotFather
+const TG_CHAT = '1371547759';   // ваш числовой id чата, например 123456789
+// Канал 2: ntfy. NTFY_TOKEN нужен, если ответ ntfy 429 (лимит)
+const NTFY_TOKEN = '';
+let LAST_RESP = '';
+const APP_URL = 'https://Mironovyura.github.io/todolist/';
+const WINDOW_MIN = 60; // опоздавшие больше чем на столько минут напоминания не присылаются
+
+const GSHEET = 'Группы';
+const DEFAULT_GROUPS = [['Блокнот', 'notebook'], ['Дни памяти', 'candle'], ['Домашние дела', 'home'], ['Фильмы', 'film'], ['Книги', 'book']];
+const sh = () => SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET)
+  || SpreadsheetApp.getActiveSpreadsheet().getSheets().filter(x => x.getName() !== GSHEET)[0];
+
+function gsh() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let g = ss.getSheetByName(GSHEET);
+  if (!g) {
+    g = ss.insertSheet(GSHEET);
+    g.getRange(1, 1, 1, 2).setValues([['Название', 'Значок']]);
+    g.getRange(2, 1, DEFAULT_GROUPS.length, 2).setValues(DEFAULT_GROUPS);
+  }
+  if (g.getRange(1, 3).getValue() !== 'Не уведомлять') g.getRange(1, 3).setValue('Не уведомлять');
+  return g;
+}
+function groupsList() {
+  return gsh().getDataRange().getValues().map((r, i) => ({ row: i + 1, name: String(r[0]), icon: String(r[1] || 'folder'), off: String(r[2] || '') }))
+    .slice(1).filter(g => g.name !== '');
+}
+function groupOp(d) {
+  const g = gsh();
+  if (d.g === 'add') g.appendRow([d.name, d.icon || 'folder', d.off || '']);
+  else if (d.g === 'edit') {
+    const old = String(g.getRange(d.row, 1).getValue());
+    g.getRange(d.row, 1, 1, 2).setValues([[d.name, d.icon || 'folder']]);
+    // старая версия приложения не присылает off: тогда дни не трогаем
+    if (d.off !== undefined) g.getRange(d.row, 3).setValue(d.off);
+    if (old && old !== d.name) {
+      const s = sh(), h = ensureCols(s), c = h.indexOf('Категория') + 1, n = s.getLastRow();
+      if (c > 0 && n > 1) {
+        const r = s.getRange(2, c, n - 1, 1);
+        r.setValues(r.getValues().map(x => [x[0] === old ? d.name : x[0]]));
+      }
+    }
+  } else if (d.g === 'del') g.deleteRow(d.row);
+  return { ok: 1 };
+}
+const out = o => ContentService.createTextOutput(JSON.stringify(o))
+  .setMimeType(ContentService.MimeType.JSON);
+
+// ---------- Запуск вручную (один раз) ----------
+function testNtfy() { push({ title: 'Тест', message: 'Уведомления работают' }); }
+
+function setupTriggers() {
+  ScriptApp.getProjectTriggers().forEach(t => {
+    if (t.getHandlerFunction() === 'tick') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('tick').timeBased().everyMinutes(1).create();
+}
+
+// Аварийно: выключает проверку напоминаний (включить снова: setupTriggers)
+function stopTriggers() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'tick') ScriptApp.deleteTrigger(t); });
+}
+
+// Удаляет события Google Календаря, созданные прошлой версией скрипта
+function removeEvents() {
+  const s = sh(), h = ensureCols(s), c = h.indexOf('Событие'), n = s.getLastRow();
+  if (c < 0 || n < 2) return;
+  const r = s.getRange(2, c + 1, n - 1, 1);
+  r.getValues().forEach(x => { if (x[0]) { try { CalendarApp.getEventById(String(x[0])).deleteEvent(); } catch (e) {} } });
+  r.clearContent();
+}
+
+// ---------- Вспомогательное ----------
+function push(o) {
+  let r;
+  if (TG_TOKEN && TG_CHAT) {
+    const text = '⏰ ' + [o.title, o.message].filter(Boolean).join('\n') + '\n' + APP_URL;
+    r = UrlFetchApp.fetch('https://api.telegram.org/bot' + TG_TOKEN + '/sendMessage', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ chat_id: TG_CHAT, text: text, disable_web_page_preview: true })
+    });
+  } else {
+    const body = Object.assign({ topic: NTFY_TOPIC, tags: ['alarm_clock'], click: APP_URL }, o);
+    const opt = { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true };
+    if (NTFY_TOKEN) opt.headers = { Authorization: 'Bearer ' + NTFY_TOKEN };
+    r = UrlFetchApp.fetch('https://ntfy.sh', opt);
+  }
+  LAST_RESP = r.getContentText();
+  return r.getResponseCode();
+}
+
+function asDate(v) {
+  if (v instanceof Date) return v;
+  if (typeof v === 'number') return new Date(1899, 11, 30 + Math.floor(v));
+  const t = String(v || '').trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  return null;
+}
+
+function addCycle(d, c) {
+  const x = new Date(d.getTime());
+  if (c === '1 мин.') x.setMinutes(x.getMinutes() + 1);
+  else if (c === '1 день') x.setDate(x.getDate() + 1);
+  else if (c === '1 нед') x.setDate(x.getDate() + 7);
+  else if (c === '1 мес.') x.setMonth(x.getMonth() + 1);
+  else if (c === '1 год') x.setFullYear(x.getFullYear() + 1);
+  else return null;
+  return x;
+}
+
+function ensureCols(s) {
+  const h = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0];
+  ['Время', 'Уведомлено', 'Заморожено', 'Архивировано', 'Номер'].forEach(k => {
+    if (h.indexOf(k) < 0) { s.getRange(1, h.length + 1).setValue(k); h.push(k); }
+  });
+  return h;
+}
+
+// ---------- Выходные дни групп ----------
+const WEEK = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+// Если день напоминания выходной для группы, переносит на ближайший рабочий (время то же)
+function skipOff(due, off) {
+  const x = new Date(due.getTime());
+  for (let i = 0; i < 7; i++) {
+    if (String(off || '').indexOf(WEEK[(x.getDay() + 6) % 7]) < 0) return x;
+    x.setDate(x.getDate() + 1);
+  }
+  return null; // выключены все дни
+}
+
+// ---------- Проверка напоминаний (запускается каждую минуту) ----------
+function tick() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return;
+  try {
+    const s = sh(), h = ensureCols(s), tz = Session.getScriptTimeZone();
+    const nk = v => v instanceof Date ? Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm") : String(v || '');
+    PropertiesService.getScriptProperties().setProperty('lastTick', Utilities.formatDate(new Date(), tz, 'dd.MM HH:mm:ss'));
+    const rng = s.getDataRange(), v = rng.getValues(), dv = rng.getDisplayValues();
+    const ix = k => h.indexOf(k);
+    const now = new Date();
+    const offDays = {};
+    groupsList().forEach(g => { offDays[g.name] = g.off; });
+    for (let r = 1; r < v.length; r++) {
+      const row = v[r], name = row[ix('Наименование')];
+      if (!name || row[ix('Напоминание')] !== 'Да' || row[ix('Готово')] === 'Да' || row[ix('Заморожено')] === 'Да' || row[ix('Архивировано')] === 'Да') continue;
+      const dt = asDate(row[ix('Дата')]);
+      if (!dt) continue;
+      const tm = /^(\d{1,2}):(\d{2})/.exec(String(dv[r][ix('Время')] || ''));
+      const due = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), tm ? +tm[1] : 9, tm ? +tm[2] : 0);
+      const at = skipOff(due, offDays[row[ix('Категория')]]);
+      if (!at || at > now) continue;
+      // защита на случай, если проверка запоздала и наступил выходной
+      if (String(offDays[row[ix('Категория')]] || '').indexOf(WEEK[(now.getDay() + 6) % 7]) >= 0) continue;
+      const key = Utilities.formatDate(due, tz, "yyyy-MM-dd'T'HH:mm");
+      if (nk(row[ix('Уведомлено')]) === key) continue;
+      if (now - at <= WINDOW_MIN * 60000) {
+        const imp = row[ix('Важность')];
+        try {
+          if (push({
+            title: String(name),
+            message: [row[ix('Категория')], row[ix('Комментарий')]].filter(Boolean).join(' · ') || 'Напоминание',
+            priority: imp === 'Высокая' ? 4 : imp === 'Низкая' ? 2 : 3
+          }) >= 400) continue;
+        } catch (e) { continue; }
+      }
+      // Дата НЕ переносится: циклическую задачу переносит пользователь, отметив её в приложении
+      s.getRange(r + 1, ix('Уведомлено') + 1).setNumberFormat('@').setValue(key);
+    }
+  } finally { lock.releaseLock(); }
+}
+
+// ---------- Обмен с приложением ----------
+// Диагностика для кнопки «Проверить уведомления» в приложении
+function diag() {
+  const tg = !!(TG_TOKEN && TG_CHAT);
+  const o = { channel: tg ? 'Telegram' : 'ntfy', topic_set: tg || NTFY_TOPIC.indexOf('ЗАМЕНИТЕ') < 0 };
+  try { o.trigger = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'tick'); } catch (e) { o.trigger = null; }
+  o.last_tick = PropertiesService.getScriptProperties().getProperty('lastTick') || '';
+  try { o.ntfy = push({ title: 'Тест', message: 'Уведомления работают' }); }
+  catch (e) { o.error = String(e); }
+  if (o.ntfy !== 200) o.detail = String(LAST_RESP).slice(0, 200);
+  return o;
+}
+
+function doGet(e) {
+  if (e && e.parameter && e.parameter.test) return out(diag());
+  try {
+    const tz = Session.getScriptTimeZone();
+    const rng = sh().getDataRange();
+    const v = rng.getValues(), dv = rng.getDisplayValues();
+    const h = v.shift();
+    const rows = v.map((r, i) => {
+      const o = { row: i + 2 };
+      h.forEach((k, j) => {
+        o[k] = k === 'Время' ? dv[i + 1][j]
+          : (r[j] instanceof Date ? Utilities.formatDate(r[j], tz, 'yyyy-MM-dd') : r[j]);
+      });
+      return o;
+    }).filter(o => o['Наименование'] !== '');
+    return out({ items: rows, groups: groupsList() });
+  } catch (e) { return out({ error: String(e) }); }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const d = JSON.parse(e.postData.contents);
+    const s = sh(), h = ensureCols(s);
+    if (d.g) return out(groupOp(d));
+    if (d.del) { s.deleteRow(d.row); return out({ ok: 1 }); }
+    const toDate = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : v; };
+    const keep = ['Событие', 'Уведомлено'];
+    const cur = d.row ? s.getRange(d.row, 1, 1, h.length).getValues()[0] : [];
+    const row = h.map((k, j) => {
+      if (keep.indexOf(k) >= 0) return d.row ? cur[j] : '';
+      const v = d.data[k];
+      if (v === undefined || v === null) return d.row ? cur[j] : '';
+      return (k === 'Дата' || k === 'Дата создания') ? toDate(v) : v;
+    });
+    const target = d.row || s.getLastRow() + 1;
+    s.getRange(target, h.indexOf('Время') + 1).setNumberFormat('@');
+    s.getRange(target, 1, 1, h.length).setValues([row]);
+    return out({ ok: 1 });
+  } catch (err) { return out({ error: String(err) }); }
+  finally { try { lock.releaseLock(); } catch (x) {} }
+}

@@ -97,6 +97,8 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
   <label>Название</label><input type="text" id="gName" required>
   <label>Значок</label>
   <div id="pal"></div>
+  <label>Не уведомлять по дням</label>
+  <div class="seg" id="week"></div>
   <div class="btns"><button type="button" class="del" id="gDel">Удалить</button><button type="button" id="gCancel">Отмена</button><button type="submit" class="ok">Сохранить</button></div>
 </form></dialog>
 
@@ -208,8 +210,8 @@ async function load(keep){
 let pending=0,q=Promise.resolve(),warned=false;
 function apply(b){
   if(b.g){const gs=G_();
-    if(b.g==='add')groups=[...gs,{row:gs.reduce((m,g)=>Math.max(m,g.row),1)+1,name:b.name,icon:b.icon}];
-    else if(b.g==='edit'){const o=gs.find(g=>g.row===b.row);groups=gs.map(g=>g.row===b.row?{...g,name:b.name,icon:b.icon}:g);
+    if(b.g==='add')groups=[...gs,{row:gs.reduce((m,g)=>Math.max(m,g.row),1)+1,name:b.name,icon:b.icon,off:b.off}];
+    else if(b.g==='edit'){const o=gs.find(g=>g.row===b.row);groups=gs.map(g=>g.row===b.row?{...g,name:b.name,icon:b.icon,off:b.off}:g);
       if(o&&o.name!==b.name)items=items.map(i=>i['Категория']===o.name?{...i,'Категория':b.name}:i)}
     else groups=gs.filter(g=>g.row!==b.row).map(g=>g.row>b.row?{...g,row:g.row-1}:g);
     return}
@@ -363,13 +365,17 @@ $('#arch').onclick=()=>{G('dlg').close();send({row:cur.row,data:{...cur,'Арх�
 
 /* ---- группы ---- */
 function renderGL(){
-  G('gl').innerHTML=G_().map(g=>`<div class="grow" data-ge="${g.row}">${gci(g.name)}<b>${esc(g.name)}</b><small>${items.filter(i=>i['Категория']===g.name).length}</small></div>`).join('');
+  G('gl').innerHTML=G_().map(g=>`<div class="grow" data-ge="${g.row}">${gci(g.name)}<b>${esc(g.name)}${g.off?`<small style="display:block;font-weight:400">Тихо: ${esc(g.off.split(',').join(', '))}</small>`:''}</b><small>${items.filter(i=>i['Категория']===g.name).length}</small></div>`).join('');
 }
 function openG(g,after){
   gcur=g;gafter=after||null;
-  G('gName').value=g?g.name:'';gsel=g?iconKey(g.icon):'folder';markSel();G('gDel').style.display=g?'':'none';G('gdlg').showModal();
+  G('gName').value=g?g.name:'';goff=new Set(g&&g.off?g.off.split(','):[]);markOff();gsel=g?iconKey(g.icon):'folder';markSel();G('gDel').style.display=g?'':'none';G('gdlg').showModal();
 }
 G('pal').innerHTML=PAL.map(k=>`<button type="button" data-e="${k}">${icoHtml(k)}</button>`).join('');
+const WEEK=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];let goff=new Set();
+G('week').innerHTML=WEEK.map(d=>`<button type="button" data-wd="${d}">${d}</button>`).join('');
+const markOff=()=>document.querySelectorAll('#week button').forEach(b=>{const on=goff.has(b.dataset.wd);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+G('week').onclick=e=>{const b=e.target.closest('[data-wd]');if(b){goff.has(b.dataset.wd)?goff.delete(b.dataset.wd):goff.add(b.dataset.wd);markOff()}};
 const markSel=()=>document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('sel',b.dataset.e===gsel));
 G('pal').onclick=e=>{const b=e.target.closest('[data-e]');if(b){gsel=b.dataset.e;markSel()}};
 $('#gbtn').onclick=()=>{renderGL();G('glist').showModal()};
@@ -378,9 +384,9 @@ $('#glNew').onclick=()=>openG(null);
 G('gl').onclick=e=>{const r=e.target.closest('[data-ge]');if(r)openG(G_().find(g=>g.row==r.dataset.ge))};
 $('#gCancel').onclick=()=>G('gdlg').close();
 $('#gf').onsubmit=()=>{
-  const name=G('gName').value.trim(),icon=gsel;
+  const name=G('gName').value.trim(),icon=gsel,off=WEEK.filter(d=>goff.has(d)).join(',');
   if(!name||G_().some(g=>g.name===name&&(!gcur||g.row!==gcur.row))){note('Группа с таким названием уже есть');return}
-  send({g:gcur?'edit':'add',row:gcur?gcur.row:0,name,icon});
+  send({g:gcur?'edit':'add',row:gcur?gcur.row:0,name,icon,off});
   if(gafter)gafter(name);renderGL();
 };
 $('#gDel').onclick=()=>{
