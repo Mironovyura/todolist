@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#dcebe3">
-<script>try{var t=localStorage.getItem("theme")||"pastel",g=t==="graphite"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=g?"graphite":"pastel"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme")||"pastel",g=t==="graphite"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=t==="chronicle"?t:g?"graphite":"pastel"}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Alegreya+SC:wght@500;700&display=swap">
 <title>Задачи</title>
 <style>
 :root{--bg:#f1f5f2;--hd:#dcebe3;--card:#fdfefd;--ink:#3d4a44;--mute:#8a9690;--line:#e6eee9;--acc:#c3e0d2;--on:#35574a;--at:#6aa48b;--warn:#e8a8a2;--hi:#f0b8b4;--nm:#f4e4a8;--lo:#b9dfc0;--frz:#ebf2fa;--bell:#a3acd9;--cyc:#8dc3be;--snow:#9bb8dc;--bgi:#f1f5f2;--cb:#fff;--cbb:#cbdad2}
@@ -65,12 +66,35 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:30px;height:30px;flex:none}
 #pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}#pal button{padding:7px;border-radius:10px;color:#86a899;display:flex}#pal button svg{width:22px;height:22px;stroke-width:1.6}#pal button.sel{background:var(--acc);color:var(--on)}
 .grow{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}.grow b{flex:1;font-weight:500}.grow small{color:var(--mute)}
+[data-theme=chronicle]{--bg:#eadcb8;--hd:#231a12;--card:#efe3c4;--ink:#2a1d10;--mute:#6b5436;--line:#c3a977;--acc:#7c2318;--on:#f3e4bd;--at:#7c2318;--warn:#9a2e1f;--hi:#8e2a1c;--nm:#b08a3e;--lo:#5f6b35;--frz:#d8d3bf;--bell:#8e2a1c;--cyc:#55622f;--snow:#3f6178;--cb:#f6ecd2;--cbb:#7a5c2e;--bgi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#e6d6ab 0%,#d3bc85 65%,#a98a55 100%)}
+[data-theme=chronicle] body{font-family:Alegreya,"Palatino Linotype",Georgia,serif;font-size:17px}
+[data-theme=chronicle] header,[data-theme=chronicle] nav{background:linear-gradient(#32251a,#1b130c);color:#e6cf94}
+[data-theme=chronicle] header{border-bottom:3px double #a8843f}
+[data-theme=chronicle] nav{border-top:3px double #a8843f}
+[data-theme=chronicle] h1,[data-theme=chronicle] h2,[data-theme=chronicle] nav button,[data-theme=chronicle] #glist>b,[data-theme=chronicle] .btns button{font-family:"Alegreya SC",Alegreya,Georgia,serif;letter-spacing:.04em}
+[data-theme=chronicle] header button,[data-theme=chronicle] nav button{color:#a8916a}
+[data-theme=chronicle] nav button.on{color:#f3dc9c;border-top-color:#d2ab55;background:radial-gradient(ellipse at top,#7c231866,transparent 75%)}
+[data-theme=chronicle] h2{background:none;border-radius:0;font-size:17px;font-weight:700;color:#5e170f;padding:6px 2px;border-bottom:1px solid #7a5c2e;box-shadow:0 3px 0 -2px #7a5c2e;gap:8px}
+[data-theme=chronicle] h2.late{color:#9a2e1f}
+[data-theme=chronicle] h2 .emo{color:#5e170f}
+[data-theme=chronicle] .grp{background:#f3e8ca99;border:1px solid #8c6b37;border-radius:2px;box-shadow:inset 0 0 0 3px #efe3c4,inset 0 0 0 4px #b89a62,0 2px 6px #3b260f40;padding:4px}
+[data-theme=chronicle] .row input,[data-theme=chronicle] .chk input{border-radius:2px;accent-color:#7c2318;transform:none}
+[data-theme=chronicle] .ci{background:#2b1f14;color:#e0c27c;border:2px solid #a8843f}
+[data-theme=chronicle] #fab{border-radius:50%;background:radial-gradient(circle at 35% 30%,#a8392a,#6a1a11 70%);border:2px solid #d2ab55;box-shadow:0 3px 10px #0007}
+[data-theme=chronicle] dialog{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),#e8d8ae;border:3px double #7a5c2e;border-radius:3px;box-shadow:0 0 0 4px #2b1f14,0 12px 40px #000a}
+[data-theme=chronicle] dialog::backdrop{background:#120b05c0}
+[data-theme=chronicle] :is(input[type=text],input[type=date],input[type=time],input[type=url],input[type=number],select,textarea){background:#f6ecd2;border-color:#a68a55;border-radius:2px}
+[data-theme=chronicle] :is(.btns button,.seg button,#pal button){border-radius:2px}
+[data-theme=chronicle] .seg button,[data-theme=chronicle] .btns button{border-color:#8c6b37}
+[data-theme=chronicle] #pal button{color:#6b5436}[data-theme=chronicle] #pal button.sel{color:var(--on)}
+[data-theme=chronicle] .x.on{color:var(--snow)}
+[data-theme=chronicle] .brand svg{filter:sepia(1) saturate(1.8) brightness(.85)}
 </style>
 </head>
 <body>
 <div id="msg"></div>
 <header><div class="brand"><svg viewBox="0 0 512 512" aria-label="Логотип"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe8dc"/><stop offset="1" stop-color="#93c6af"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg)"/><circle cx="256" cy="256" r="118" fill="none" stroke="#fff" stroke-width="20"/><path d="M206 262l38 38 68-82" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="343" cy="169" r="40" fill="#b1d7c5"/><circle cx="343" cy="169" r="30" fill="#f6c7a8"/></svg><h1 id="ttl">Напоминания</h1></div><div><button id="gbtn" aria-label="Группы">▤</button><button id="gear" aria-label="Настройки">⚙</button></div></header>
-<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 24</div>
+<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 26</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav><button data-t="rem" class="on">Напоминания</button><button data-t="todo">Список задач</button><button data-t="note">Заметки</button></nav>
@@ -104,7 +128,7 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
 
 <dialog id="cfg"><form method="dialog">
   <label>Тема</label>
-  <div class="seg" id="thm"><button type="button" data-th="pastel">Пастель</button><button type="button" data-th="graphite">Графит</button><button type="button" data-th="auto">Авто</button></div>
+  <div class="seg" id="thm"><button type="button" data-th="pastel">Пастель</button><button type="button" data-th="graphite">Графит</button><button type="button" data-th="chronicle">Хроника</button><button type="button" data-th="auto">Авто</button></div>
   <label>Ссылка на веб-приложение Apps Script</label>
   <input type="url" id="url" placeholder="https://script.google.com/macros/s/.../exec">
   <button type="button" id="diagBtn" style="margin-top:12px;color:var(--at);font-weight:600">Проверить уведомления</button>
@@ -398,7 +422,7 @@ $('#gDel').onclick=()=>{
 function applyTheme(){
   const t=localStorage.getItem('theme')||'pastel',g=t==='graphite'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
   const de=document.documentElement,m=document.querySelector('meta[name=theme-color]');
-  if(de)de.dataset.theme=g?'graphite':'pastel';if(m)m.content=g?'#2c3036':'#dcebe3';
+  const k=t==='chronicle';if(de)de.dataset.theme=k?t:g?'graphite':'pastel';if(m)m.content=k?'#231a12':g?'#2c3036':'#dcebe3';
   document.querySelectorAll('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.th===t));
 }
 G('thm').onclick=e=>{const b=e.target.closest('[data-th]');if(b){localStorage.setItem('theme',b.dataset.th);applyTheme()}};
