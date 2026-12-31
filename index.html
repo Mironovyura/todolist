@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#dcebe3">
-<script>try{var t=localStorage.getItem("theme")||"pastel",g=t==="graphite"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=t==="chronicle"?t:g?"graphite":"pastel"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme")||"pastel",g=t==="graphite"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=t==="chronicle"||t==="forge"?t:g?"graphite":"pastel"}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Alegreya+SC:wght@500;700&display=swap">
@@ -89,12 +89,41 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
 [data-theme=chronicle] #pal button{color:#6b5436}[data-theme=chronicle] #pal button.sel{color:var(--on)}
 [data-theme=chronicle] .x.on{color:var(--snow)}
 [data-theme=chronicle] .brand svg{filter:sepia(1) saturate(1.8) brightness(.85)}
+[data-theme=forge]{--bg:#0d0b0a;--hd:#14100c;--card:#0c0b0d;--ink:#e6dcc3;--mute:#9b8f76;--line:#3a3022;--acc:#6b5328;--on:#fff0c4;--at:#d9b96a;--warn:#e0705c;--hi:#c23b2e;--nm:#c9a43e;--lo:#4a63d8;--frz:#10222c;--bell:#d9b96a;--cyc:#8f94ff;--snow:#8fd0ee;--cb:#08080f;--cbb:#8a7040;--bgi:radial-gradient(ellipse at 50% 110%,#7a2e0c 0%,#2a130a 35%,#0d0b0a 70%)}
+[data-theme=forge] body{font-family:Alegreya,"Palatino Linotype",Georgia,serif;font-size:17px}
+[data-theme=forge] header,[data-theme=forge] nav{background:linear-gradient(#211a12,#0b0908)}
+[data-theme=forge] header{border-bottom:1px solid #a88a48;box-shadow:0 3px 0 #000,0 4px 0 #5c4a28}
+[data-theme=forge] nav{border-top:1px solid #a88a48}
+[data-theme=forge] h1,[data-theme=forge] h2,[data-theme=forge] nav button,[data-theme=forge] #glist>b,[data-theme=forge] .btns button,[data-theme=forge] .seg button{font-family:"Alegreya SC",Alegreya,Georgia,serif}
+[data-theme=forge] h1{color:#f1d98e}
+[data-theme=forge] nav button.on{color:#fff0c4;background:linear-gradient(#4a3a1c,#1c160d);border-top-color:#f1d98e}
+[data-theme=forge] h2,[data-theme=forge] h2.late{background:linear-gradient(90deg,#14100c,#3b2e16 50%,#14100c);color:#f1d98e;border:1px solid #a88a48;border-radius:2px;box-shadow:inset 0 0 0 2px #0b0908,inset 0 0 0 3px #5c4a28;font-size:16px;padding:8px 14px}
+[data-theme=forge] h2.late{color:#ff8f7a}
+[data-theme=forge] h2 .emo{color:#f1d98e}
+[data-theme=forge] .grp{background:#000;border:1px solid #7d6736;border-radius:2px;padding:3px}
+[data-theme=forge] .row{background:linear-gradient(135deg,#1b1b55,#101036);border-bottom:1px solid #7d673666;margin-bottom:2px}
+[data-theme=forge] .row.frozen{background:var(--frz)}
+[data-theme=forge] .cm{color:#b4b6ff}
+[data-theme=forge] .row input,[data-theme=forge] .chk input{border-radius:1px;accent-color:#a88a48}
+[data-theme=forge] .ci{background:#0b0908;color:#d9b96a;border:1px solid #a88a48;border-radius:3px}
+[data-theme=forge] #fab{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a5c,#a3150f 45%,#3d0503);border:3px solid #a88a48;box-shadow:0 0 0 2px #000,0 0 18px #c23b2e88}
+[data-theme=forge] dialog{background:#0b0a0c;border:1px solid #a88a48;border-radius:2px;box-shadow:0 0 0 3px #000,0 0 0 4px #5c4a28,0 12px 40px #000}
+[data-theme=forge] dialog::backdrop{background:#000c}
+[data-theme=forge] :is(input[type=text],input[type=date],input[type=time],input[type=url],input[type=number],select,textarea){background:#141218;border-color:#5c4a28;border-radius:2px;color-scheme:dark}
+[data-theme=forge] :is(.btns button,.seg button,#pal button){border-radius:2px}
+[data-theme=forge] .btns button,[data-theme=forge] .seg button{background:linear-gradient(#2a2217,#120e09);border-color:#7d6736}
+[data-theme=forge] .btns .ok,[data-theme=forge] .seg button.on{background:linear-gradient(#8a6c33,#45351a);border-color:#f1d98e;color:#fff0c4}
+[data-theme=forge] #pal button.sel{color:var(--on)}
+[data-theme=forge] .x.on{color:var(--snow)}
+[data-theme=forge] .brand svg{filter:sepia(1) saturate(2) brightness(.7)}
+#thm{flex-wrap:wrap}#thm button{flex:1 0 28%}
+[data-theme=forge] .ci svg{width:20px;height:20px}[data-theme=forge] #pal button{color:#d9b96a}[data-theme=forge] #pal button.sel{color:var(--on)}[data-theme=forge] #pal svg{width:24px;height:24px}[data-theme=forge] .ci svg path[stroke],[data-theme=forge] #pal path[stroke]{fill:none}
 </style>
 </head>
 <body>
 <div id="msg"></div>
 <header><div class="brand"><svg viewBox="0 0 512 512" aria-label="Логотип"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe8dc"/><stop offset="1" stop-color="#93c6af"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg)"/><circle cx="256" cy="256" r="118" fill="none" stroke="#fff" stroke-width="20"/><path d="M206 262l38 38 68-82" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="343" cy="169" r="40" fill="#b1d7c5"/><circle cx="343" cy="169" r="30" fill="#f6c7a8"/></svg><h1 id="ttl">Напоминания</h1></div><div><button id="gbtn" aria-label="Группы">▤</button><button id="gear" aria-label="Настройки">⚙</button></div></header>
-<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 26</div>
+<div style="padding:4px 18px 0;color:var(--mute);font-size:12px">версия 28</div>
 <main id="list"></main>
 <button id="fab" aria-label="Добавить">+</button>
 <nav><button data-t="rem" class="on">Напоминания</button><button data-t="todo">Список задач</button><button data-t="note">Заметки</button></nav>
@@ -128,7 +157,7 @@ input[type=text],input[type=date],input[type=time],input[type=url],input[type=nu
 
 <dialog id="cfg"><form method="dialog">
   <label>Тема</label>
-  <div class="seg" id="thm"><button type="button" data-th="pastel">Пастель</button><button type="button" data-th="graphite">Графит</button><button type="button" data-th="chronicle">Хроника</button><button type="button" data-th="auto">Авто</button></div>
+  <div class="seg" id="thm"><button type="button" data-th="pastel">Пастель</button><button type="button" data-th="graphite">Графит</button><button type="button" data-th="chronicle">Хроника</button><button type="button" data-th="forge">Кузница</button><button type="button" data-th="auto">Авто</button></div>
   <label>Ссылка на веб-приложение Apps Script</label>
   <input type="url" id="url" placeholder="https://script.google.com/macros/s/.../exec">
   <button type="button" id="diagBtn" style="margin-top:12px;color:var(--at);font-weight:600">Проверить уведомления</button>
@@ -181,7 +210,36 @@ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 3 1.1-6.2L3 9.6l
 list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
 folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'};
 const EMO={'📓':'notebook','📚':'book','🎬':'film','🏠':'home','🕊️':'candle','🕊':'candle','🛒':'cart','💼':'work','💡':'bulb','🎯':'target','🎂':'cake','✈️':'plane','✈':'plane','🧾':'receipt','💊':'pill','🐾':'paw','🚗':'car','🔧':'wrench','🌱':'sprout','🎁':'gift','📞':'phone','💰':'wallet','🏋️':'dumbbell','🏋':'dumbbell','🍳':'cook','🧹':'broom','⭐':'star'};
-const iconKey=i=>ICONS[i]?i:(EMO[i]||'folder'),icoHtml=i=>sv(ICONS[iconKey(i)]),PAL=Object.keys(ICONS);
+const FORGE={
+notebook:'<path d="M6 3h13a2.5 2.5 0 0 1 0 5h-1v10a3 3 0 0 1-3 3H5a2.5 2.5 0 0 1 0-5h1V5a2 2 0 0 0-2-2zM9 8v1.6h6V8zm0 4v1.6h6V12z"/>',
+book:'<path d="M6 2h13v20H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 4v16h1V4zm5.5 4L11 12l2.5 4 2.5-4z"/><path d="M19 10h2v4h-2z"/>',
+home:'<path d="M12 2 1.5 12H4v10h5.5v-5a2.5 2.5 0 0 1 5 0v5H20V12h2.5L18 7.7V3h-3v1.9z"/>',
+film:'<path d="M3 4c6 2 12 2 18 0 1 10-3 17-9 18C6 21 2 14 3 4zm3.5 6 4 1.5c-1 2-3.5 1.500-4-1.5zm11 0c-.5 3-3 3.500-4 1.500zM8 16c2 3 6 3 8 0-3 1-5 1-8 0z"/>',
+candle:'<path d="M12 1c2 2.5 2 4 0 5.5C10 5 10 3.500 12 1zM5 5c1.5 1.8 1.5 3 0 4-1.500-1-1.500-2.200 0-4zM19 5c1.5 1.8 1.5 3 0 4-1.500-1-1.500-2.200 0-4zM11 8h2v7h-2zM4 10h2v3q0 2 3 2h6q3 0 3-2v-3h2v3q0 4-5 4h-2v3l4 2v1H7v-1l4-2v-3H9q-5 0-5-4z"/>',
+heart:'<path d="M12 21C5 16 2 12 2 8.500A5 5 0 0 1 12 6a5 5 0 0 1 10 2.500C22 12 19 16 12 21zM12 9l-2 4 2 4 2-4z"/>',
+cart:'<path d="M6 2h12c2 4 3 7 3 10s-1 6-3 10H6c-2-4-3-7-3-10S4 4 6 2zM4.500 7v2h15V7zm0 8v2h15v-2z"/>',
+work:'<path d="M7 5h15v3c-3 0-5 2-6 4h-2v3l4 3v3H6v-3l4-3v-3C6 12 3 9 2 6h5z"/>',
+bulb:'<path d="M12 1a3 3 0 0 1 3 3h-1.500a1.500 1.500 0 0 0-3 0H9a3 3 0 0 1 3-3zM6 6l6-2 6 2v2H6zm1 3h10l-1 10H8zm5 2c-3 3-2 6 0 6s3-3 0-6zM6 20h12v3H6z"/>',
+target:'<path d="M12 1l9 3v8c0 6-4 9-9 11-5-2-9-5-9-11V4zm0 5a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zm0 3a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/>',
+gift:'<path d="M3 10c0-4 2-6 5-6h8c3 0 5 2 5 6zm0 2h7v3h4v-3h7v9H3zm8-1h2v3h-2z"/>',
+plane:'<path d="M22 2l-2 6-3 1 1 2-3 1 1 2-6 2-2 2-2-2 2-2 2-6 2 1 1-3 2 1 1-3zM6 18l-4 4z"/><path d="M2 22l5-5" stroke="currentColor" stroke-width="2"/>',
+receipt:'<path d="M5 2h14v12a5 5 0 0 0-7 6v2H5zM8 6v1.500h8V6zm0 4v1.500h6V10z"/><path d="M17 14a3.500 3.500 0 0 1 1.500 6.700V23l-1.500-1-1.500 1v-2.300A3.500 3.500 0 0 1 17 14z"/>',
+pill:'<path d="M8 1h8v3h-1v4c3 1.500 5 4 5 7a8 7.500 0 0 1-16 0c0-3 2-5.500 5-7V4H8zM6.500 14c0 4 2.500 6.500 5.500 6.500s5.500-2.500 5.500-6.500c-4-2-7 2-11 0z"/>',
+paw:'<path d="M12 11c4 0 7 5 6 8s-4 1-6 1-5 2-6-1 2-8 6-8zM3 8l3 1 2 5-3-1zM7 2l3 3 .5 5-3-2zM17 2l-3 3-.5 5 3-2zM21 8l-3 1-2 5 3-1z"/>',
+car:'<path d="M3 9c0-5 4-6 9-6s9 1 9 6v6H3zm4-3v7h2V6zm8 0v7h2V6z"/><path d="M7 14a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm10-3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>',
+wrench:'<path d="M9 2l9 2 3 6-3 2-3-3-9 13-3-2 9-13-4-2z"/>',
+sprout:'<path d="M11 22v-9C6 14 3 11 2 6c5-1 9 1 10 5 0-5 4-9 10-9 0 7-4 11-9 11v9z"/>',
+phone:'<path d="M2 4l4-1c1 8 6 12 15 11l1 6C10 23 2 15 2 4zm5 8 2 3 1.500-1.500-2-2.500z"/>',
+wallet:'<path d="M8 2h8l-2 5h-4zM9 8h6c4 3 6 7 6 10 0 3-3 4-9 4s-9-1-9-4c0-3 2-7 6-10zm3 4-3 4 3 4 3-4z"/>',
+dumbbell:'<path d="M2 2l5 1 11 12 2-2 1 2-3 3 3 3-2 2-3-3-3 3-2-1 2-2L2 7z"/><path d="M22 2l-5 1-4 4 4 4 4-4zM7 13l4 4-2 1-3 4-2-2 1-3-2-1z"/>',
+cook:'<path d="M3 7h18v2h-1c1 2 2 3 2 5 0 3-2 5-4 6l1 3h-3l-1-2H9l-1 2H5l1-3c-2-1-4-3-4-6 0-2 1-3 2-5H3zM8 1c2 2-1 2 1 4H7C5 3 8 3 8 1zm7 0c2 2-1 2 1 4h-2c-2-2 1-2 1-4z"/>',
+broom:'<path d="M19 1l3 3-7 8-3-3zM10 9l5 5c-1 5-5 8-13 9 1-3 2-4 3-6l-3 1c2-5 4-8 8-9z"/>',
+cake:'<path d="M11 2c2 2 2 3 1 4-2-1-2-2-1-4zM11 7h2v4h5a3 3 0 0 1 3 3v2c-3 3-3-2-6 0s-3 2-6 0-3 3-6 0v-2a3 3 0 0 1 3-3h5zM3 18c3 2 4-2 6 0s4 2 6 0 3 2 6 0v4H3z"/>',
+star:'<path d="M12 1l2.500 8.500L23 12l-8.500 2.500L12 23l-2.500-8.500L1 12l8.500-2.500zM5 5l4 2-2 2zm14 0-2 4-2-2zM5 19l2-4 2 2zm14 0-4-2 2-2z"/>',
+list:'<path d="M4 3l2.500 3L4 9 1.500 6zm0 6l2.500 3L4 15l-2.500-3zm0 6l2.500 3L4 21l-2.500-3zM9 5h13v2H9zm0 6h13v2H9zm0 6h13v2H9z"/>',
+folder:'<path d="M7 6c0-6 10-6 10 0h-2c0-3-6-3-6 0zM4 7h16l2 13-3 2H5l-3-2zm0 6c3 3 13 3 16 0v-2c-3 3-13 3-16 0zm7 1v4h2v-4z"/>'};
+const sf=p=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" fill-rule="evenodd">${p}</svg>`;
+const iconKey=i=>ICONS[i]?i:(EMO[i]||'folder'),icoHtml=i=>document.documentElement.dataset.theme==='forge'?sf(FORGE[iconKey(i)]):sv(ICONS[iconKey(i)]),PAL=Object.keys(ICONS);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ymd(d)};
 const p2=n=>String(n).padStart(2,'0');
@@ -393,9 +451,10 @@ function renderGL(){
 }
 function openG(g,after){
   gcur=g;gafter=after||null;
-  G('gName').value=g?g.name:'';goff=new Set(g&&g.off?g.off.split(','):[]);markOff();gsel=g?iconKey(g.icon):'folder';markSel();G('gDel').style.display=g?'':'none';G('gdlg').showModal();
+  drawPal();G('gName').value=g?g.name:'';goff=new Set(g&&g.off?g.off.split(','):[]);markOff();gsel=g?iconKey(g.icon):'folder';markSel();G('gDel').style.display=g?'':'none';G('gdlg').showModal();
 }
-G('pal').innerHTML=PAL.map(k=>`<button type="button" data-e="${k}">${icoHtml(k)}</button>`).join('');
+const drawPal=()=>G('pal').innerHTML=PAL.map(k=>`<button type="button" data-e="${k}">${icoHtml(k)}</button>`).join('');
+drawPal();
 const WEEK=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];let goff=new Set();
 G('week').innerHTML=WEEK.map(d=>`<button type="button" data-wd="${d}">${d}</button>`).join('');
 const markOff=()=>document.querySelectorAll('#week button').forEach(b=>{const on=goff.has(b.dataset.wd);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -422,10 +481,10 @@ $('#gDel').onclick=()=>{
 function applyTheme(){
   const t=localStorage.getItem('theme')||'pastel',g=t==='graphite'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
   const de=document.documentElement,m=document.querySelector('meta[name=theme-color]');
-  const k=t==='chronicle';if(de)de.dataset.theme=k?t:g?'graphite':'pastel';if(m)m.content=k?'#231a12':g?'#2c3036':'#dcebe3';
+  const k=t==='chronicle'||t==='forge';if(de)de.dataset.theme=k?t:g?'graphite':'pastel';if(m)m.content=k?(t==='forge'?'#14100c':'#231a12'):g?'#2c3036':'#dcebe3';
   document.querySelectorAll('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.th===t));
 }
-G('thm').onclick=e=>{const b=e.target.closest('[data-th]');if(b){localStorage.setItem('theme',b.dataset.th);applyTheme()}};
+G('thm').onclick=e=>{const b=e.target.closest('[data-th]');if(b){localStorage.setItem('theme',b.dataset.th);applyTheme();render()}};
 applyTheme();
 $('#gear').onclick=()=>{$('#url').value=url;G('cfg').showModal()};
 $('#diagBtn').onclick=async()=>{
